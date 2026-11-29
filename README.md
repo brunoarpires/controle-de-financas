@@ -14,7 +14,23 @@ O código está aberto (licença MIT) para quem quiser rodar no próprio ambient
 |---|---|---|
 | ![Orçamento](docs/screenshots/desktop-orcamento.png) | ![Novo lançamento](docs/screenshots/desktop-novo-lancamento.png) | ![Leitor no celular](docs/screenshots/mobile-leitor-nota.png) |
 
-Mais telas em [`docs/screenshots/`](docs/screenshots) e em [`screenshots/`](screenshots) (importação de planilha, modo escuro e login do modo família).
+| Ajustes (modo local) | Importar planilha | Login do modo família |
+|---|---|---|
+| ![Ajustes](docs/screenshots/desktop-ajustes.png) | ![Planilha](docs/screenshots/desktop-importar-planilha-colunas.png) | ![Login](docs/screenshots/desktop-familia-login.png) |
+
+| Família (convite e membros) | Escolher perfil | Início no modo família |
+|---|---|---|
+| ![Família](docs/screenshots/desktop-familia.png) | ![Escolher perfil](docs/screenshots/desktop-escolher-perfil.png) | ![Início família](docs/screenshots/desktop-inicio-familia.png) |
+
+| Comprovante do Google Wallet | Pix recebido | Via da maquininha |
+|---|---|---|
+| ![Wallet](docs/screenshots/desktop-comprovante-wallet.png) | ![Pix](docs/screenshots/desktop-comprovante-pix.png) | ![Maquininha](docs/screenshots/desktop-comprovante-maquininha.png) |
+
+| Perfil empresa | Sem internet | Início no celular (modo escuro) |
+|---|---|---|
+| ![Empresa](docs/screenshots/desktop-perfil-empresa.png) | ![Offline](docs/screenshots/desktop-offline.png) | ![Modo escuro](screenshots/mobile-dashboard-escuro.png) |
+
+Mais telas em [`docs/screenshots/`](docs/screenshots) (criar perfil, recuperar senha, revisão da planilha) e em [`screenshots/`](screenshots) (data e horário, testes de largura no celular).
 
 ## Funcionalidades
 
