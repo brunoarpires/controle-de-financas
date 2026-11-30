@@ -10,7 +10,11 @@ export interface DadosComprovante {
   natureza: NaturezaLancamento
   parcelas?: number; bandeira?: string; finalCartao?: string
 }
-export interface OpcoesComprovante { hoje?: Date }
+export interface OpcoesComprovante {
+  hoje?: Date
+  /** Se informado, o lançamento fica nesse tipo mesmo que o texto pareça despesa (ex.: leitor aberto em + Receita). */
+  natureza?: NaturezaLancamento
+}
 
 export const ROTULO_COMPROVANTE: Record<TipoComprovante, string> = {
   pix: 'PIX', transferencia: 'Transferência', boleto: 'Boleto', recarga: 'Recarga',
@@ -64,9 +68,59 @@ export function ehPixRecebido(texto: string) {
   const t = sem(texto)
   if (/comprovante do pix|informacao para o pagador|valor pago/.test(t) && /dados do recebedor|\bpara\b/.test(t)) return false
   return /pix\s*(recebido|creditado)/.test(t)
-    || /voce\s+recebeu(\s+(um\s+)?pix)?/.test(t)
+    || (/voce\s+recebeu/.test(t) && /\bpix\b/.test(t))
     || /recebimento\s+(de\s+)?pix/.test(t)
     || /pix\s+recebido\s+de/.test(t)
+}
+
+/** TED, DOC ou transferência recebida (não Pix). */
+export function ehTransferenciaRecebida(texto: string) {
+  const t = sem(texto)
+  if (ehPixRecebido(t) || /\bpix\b/.test(t)) return false
+  const enviada = /conta debitada|voce\s+enviou|ted\s*(enviad|realizad)|transferencia\s+(enviada|realizada|efetuada)/.test(t)
+  const recebida = /voce\s+recebeu/.test(t) || /transferencia\s+(recebida|creditada)/.test(t) || /ted\s*(recebido|creditado)/.test(t)
+  if (enviada && !recebida) return false
+  return /ted\s*(recebido|creditado)/.test(t)
+    || /transferencia\s+(recebida|creditada)/.test(t)
+    || /voce\s+recebeu(\s+uma)?\s+(ted|transferencia|\bdoc\b)/.test(t)
+    || /recebimento\s+(de\s+)?(ted|transferencia|\bdoc\b)/.test(t)
+    || (/(\bted\b|transferencia)/.test(t) && /(valor\s+)?creditado( em (sua )?conta)?/.test(t))
+}
+
+/** Via do estabelecimento da maquininha: venda do lojista (receita). A via do cliente continua despesa. */
+export function ehViaEstabelecimento(texto: string) {
+  const t = sem(texto)
+  return /via (do )?estabelecimento/.test(t)
+}
+
+/** Monta a descrição do comprovante, com rótulo de compra ou de recebimento. */
+export function montarDescricaoComprovante(
+  tipo: TipoComprovante,
+  natureza: NaturezaLancamento,
+  favorecido?: string,
+  telefone?: string,
+  parcelas?: number,
+) {
+  let rotulo: string
+  if (natureza === 'receita') {
+    if (tipo === 'pix') rotulo = 'PIX recebido'
+    else if (tipo === 'transferencia') rotulo = 'Transferência recebida'
+    else if (tipo === 'boleto') rotulo = 'Recebimento de boleto'
+    else if (tipo === 'debito') rotulo = 'Venda no débito'
+    else if (tipo === 'credito') rotulo = 'Venda no crédito'
+    else rotulo = ROTULO_COMPROVANTE[tipo]
+  } else {
+    rotulo = tipo === 'recarga' ? 'Recarga de celular' : tipo === 'debito' ? 'Compra no débito' : tipo === 'credito' ? 'Compra no crédito' : ROTULO_COMPROVANTE[tipo]
+  }
+  const rotuloParc = tipo === 'credito' && parcelas && parcelas >= 2 ? `${rotulo} (${parcelas}x)` : rotulo
+  if (tipo === 'recarga' && telefone) return `${rotuloParc} - ${telefone}`
+  return favorecido ? `${rotuloParc} - ${favorecido}` : rotuloParc
+}
+
+/** Recalcula descrição e natureza sem reler o texto (troca Despesa/Receita na revisão). */
+export function ajustarNatureza(c: DadosComprovante, natureza: NaturezaLancamento): DadosComprovante {
+  if (c.natureza === natureza) return c
+  return { ...c, natureza, descricao: montarDescricaoComprovante(c.tipo, natureza, c.favorecido, c.telefone, c.parcelas) }
 }
 
 /** Ano da data sem ano no texto: ano corrente, ou o anterior se essa data ainda não chegou. */
@@ -132,6 +186,8 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
 
   const carteira = ehCarteiraGoogle(tudo)
   const recebido = ehPixRecebido(tudo)
+  const tedRecebido = ehTransferenciaRecebida(tudo)
+  const viaEstab = ehViaEstabelecimento(tudo)
   let tipo: TipoComprovante = 'transferencia'
   if (/recarga/.test(tudo)) tipo = 'recarga'
   else if (ehPixCobranca(tudo, N) || /\bpix\b/.test(tudo) || PIX_STATUS.test(tudo) || recebido) tipo = 'pix'
@@ -156,7 +212,7 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   const fimDest = [iOrig, iDevedor, iInfoPag].filter((i) => i > (iDest >= 0 ? iDest : -1)).sort((a, b) => a - b)[0] ?? L.length
   let favorecido = campo(/^(operadora|recebedor|favorecido|beneficiario|destinatario|quem recebeu|quem enviou|para|de|nome do (recebedor|favorecido|beneficiario|pagador)|empresa|cedente|nome no extrato)\b/)
   if (favorecido && ehRotuloCampo(sem(favorecido))) favorecido = undefined
-  if (recebido) {
+  if (recebido || tedRecebido) {
     const fimOrig = [iDest, iDevedor, iInfoPag].filter((i) => i > (iOrig >= 0 ? iOrig : -1)).sort((a, b) => a - b)[0] ?? L.length
     const ini = iOrig >= 0 ? iOrig : 0
     favorecido = campo(/^(nome|de|quem enviou|pagador|remetente)\b/, ini, fimOrig)
@@ -201,11 +257,10 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   const bandeira = extrairBandeira(tudo)
   const finalCartao = extrairFinalCartao(texto)
   const telefone = texto.match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g)?.find((t) => /^\(?\d{2}\)?\s?9/.test(t) && !/^\(?0?800|^\(?300/.test(t))
-  const rotulo = tipo === 'recarga' ? 'Recarga de celular' : tipo === 'debito' ? 'Compra no débito' : tipo === 'credito' ? 'Compra no crédito' : ROTULO_COMPROVANTE[tipo]
-  const rotuloParc = tipo === 'credito' && parcelas && parcelas >= 2 ? `${rotulo} (${parcelas}x)` : rotulo
-  const descricao = tipo === 'recarga' && telefone ? `${rotuloParc} - ${telefone}` : favorecido ? `${rotuloParc} - ${favorecido}` : rotuloParc
   const pagamento: FormaPagamento = tipo === 'pix' ? 'pix' : tipo === 'credito' ? 'credito' : 'debito'
-  const natureza: NaturezaLancamento = recebido ? 'receita' : 'despesa'
+  let natureza: NaturezaLancamento = (recebido || tedRecebido || viaEstab) ? 'receita' : 'despesa'
+  if (opts?.natureza) natureza = opts.natureza
+  const descricao = montarDescricaoComprovante(tipo, natureza, favorecido, tipo === 'recarga' ? telefone : undefined, parcelas)
   return { tipo, valor, data, hora, favorecido, documento, instituicao, telefone: tipo === 'recarga' ? telefone : undefined, bancoPagador, idTransacao, descricao, pagamento, natureza, parcelas, bandeira, finalCartao }
 }
 

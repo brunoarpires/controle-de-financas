@@ -69,7 +69,7 @@ export default function Dashboard({ onNovo }: { onNovo: (t: Tipo) => void }) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <button className="btn py-4 bg-rose-600 text-white text-base" onClick={() => onNovo('despesa')}>− Despesa</button>
         <button className="btn py-4 bg-brand-600 text-white text-base" onClick={() => onNovo('receita')}>+ Receita</button>
-        <a href="#/importar/nota" className="btn-ghost py-4"><Camera size={20} />Foto da nota</a>
+        <a href="#/importar/nota" className="btn-ghost py-4"><Camera size={20} />Foto / comprovante</a>
         <a href="#/importar/planilha" className="btn-ghost py-4"><FileSpreadsheet size={20} />Planilha</a>
       </div>
       {saldosVr.length > 0 && (

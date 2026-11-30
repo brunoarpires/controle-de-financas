@@ -232,4 +232,38 @@ AUT: 234567
 TOTAL R$ 22,00`,
 })
 
+
+/** Mesmo layout da Cielo, mas via do estabelecimento (venda do lojista → receita). */
+export const cieloViaEstabelecimento = `PADARIA EXEMPLO LTDA
+RUA DAS FLORES, 100
+SAO PAULO - SP
+CNPJ: 11.222.333/0001-81
+CIELO
+VIA DO ESTABELECIMENTO
+VISA
+CREDITO A VISTA
+************4568
+28/11/2026 14:32
+DOC: 123456789
+AUT: 654321
+VALOR: R$ 87,50
+Transação aprovada`
+
+/** Stone, via do estabelecimento. */
+export const stoneViaEstabelecimento = `PADARIA EXEMPLO LTDA
+A PADARIA DO BAIRRO
+11.222.333/0001-81
+STONE - Via ESTABELECIMENTO
+MasterCard
+Credito a vista-NFC
+************1234     07/11/26  09:26
+SC:111222333                    AUT:654321
+StoneID:999000111222333
+DOC:000100                      ONL-NFC
+TOTAL                           R$ 19,63
+Autorizacao sem senha
+SiTef from Fiserv
+Caixa: 001
+Lancamento: 00100200`
+
 export const casosMaquininhas = casos

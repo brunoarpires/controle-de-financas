@@ -8,7 +8,7 @@ import { useSessao, trocarPerfil } from './sessao'
 import { syncAssinar, syncEstado, sincronizar, limparErroSync } from './sync'
 import Familia from './pages/Familia'
 import { TelaBloqueio, Login, NovaSenha, InicioFamilia, Migracao, Carregando, EscolherPerfil } from './pages/Acesso'
-import { useRota, ir } from './rota'
+import { useRota, ir, caminhoRota } from './rota'
 import Dashboard from './pages/Dashboard'
 import Lancamentos from './pages/Lancamentos'
 import Orcamento from './pages/Orcamento'
@@ -73,16 +73,17 @@ function Principal() {
   useOcultos() // ao alternar o olho, re-renderiza todas as telas (todos os valores R$)
   useEffect(() => { ocultarValores(true) }, []) // monta de novo a cada perfil escolhido: sempre começa escondido
   const rota = useRota()
+  const path = caminhoRota(rota)
   const [novo, setNovo] = useState<Tipo | null>(null)
-  const ativo = (r: string) => (r === '/' ? rota === '/' : rota.startsWith(r))
+  const ativo = (r: string) => (r === '/' ? path === '/' : path.startsWith(r))
   let pagina
-  if (rota.startsWith('/lancamentos')) pagina = <Lancamentos />
-  else if (rota === '/orcamento') pagina = <Orcamento />
-  else if (rota === '/importar/planilha') pagina = <ImportPlanilha />
-  else if (rota === '/importar/nota') pagina = <ImportNota />
-  else if (rota.startsWith('/importar')) pagina = <Importar />
-  else if (rota === '/ajustes') pagina = <Ajustes />
-  else if (rota === '/familia' && modoNuvem) pagina = <Familia />
+  if (path.startsWith('/lancamentos')) pagina = <Lancamentos />
+  else if (path === '/orcamento') pagina = <Orcamento />
+  else if (path === '/importar/planilha') pagina = <ImportPlanilha />
+  else if (path === '/importar/nota' || path.startsWith('/importar/nota/')) pagina = <ImportNota />
+  else if (path.startsWith('/importar')) pagina = <Importar />
+  else if (path === '/ajustes') pagina = <Ajustes />
+  else if (path === '/familia' && modoNuvem) pagina = <Familia />
   else pagina = <Dashboard onNovo={setNovo} />
 
   return (
@@ -105,7 +106,7 @@ function Principal() {
           <a key={r} href={'#' + r} className={`flex flex-col items-center gap-0.5 py-2 min-w-0 text-[11px] leading-tight font-medium ${ativo(r) ? 'text-brand-600' : 'text-slate-500'}`}><Icon size={22} /><span className="truncate max-w-full px-0.5">{nome}</span></a>
         ))}
       </nav>
-      {!rota.startsWith('/importar/') && (
+      {!path.startsWith('/importar/') && (
         <button aria-label="Novo lançamento" onClick={() => setNovo('despesa')} className="md:hidden fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 w-14 h-14 rounded-full bg-brand-600 text-white shadow-lg flex items-center justify-center active:scale-95"><Plus size={28} /></button>
       )}
       {novo && <TransacaoForm tipoInicial={novo} onFechar={() => setNovo(null)} />}

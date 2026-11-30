@@ -26,6 +26,10 @@ O código está aberto (licença MIT) para quem quiser rodar no próprio ambient
 |---|---|---|
 | ![Wallet](docs/screenshots/desktop-comprovante-wallet.png) | ![Pix](docs/screenshots/desktop-comprovante-pix.png) | ![Maquininha](docs/screenshots/desktop-comprovante-maquininha.png) |
 
+| Receita (revisão, computador) | Receita (revisão, celular) | Tipo trocado para despesa |
+|---|---|---|
+| ![Receita desktop](docs/screenshots/desktop-comprovante-receita.png) | ![Receita celular](docs/screenshots/mobile-comprovante-receita.png) | ![Tipo despesa](docs/screenshots/desktop-comprovante-tipo-despesa.png) |
+
 | Perfil empresa | Sem internet | Início no celular (modo escuro) |
 |---|---|---|
 | ![Empresa](docs/screenshots/desktop-perfil-empresa.png) | ![Offline](docs/screenshots/desktop-offline.png) | ![Modo escuro](screenshots/mobile-dashboard-escuro.png) |
@@ -39,7 +43,7 @@ Mais telas em [`docs/screenshots/`](docs/screenshots) (criar perfil, recuperar s
 - 📂 **Categorias e contas:** ícone (emoji) e cor editáveis; contas, cartões e formas de pagamento (**Pix** e **VR - Ticket**).
 - 🎫 **VR - Ticket:** cada ticket tem um titular (integrante do perfil) que identifica de quem é o saldo. Qualquer integrante pode lançar crédito (receita) ou gasto (despesa) no ticket de qualquer pessoa. O painel mostra o saldo de cada ticket; no lançamento aparece quem registrou e de quem é o ticket.
 - 📊 **Orçamento** mensal por categoria, com barras de progresso e alerta ao chegar a 80% e ao estourar.
-- 📥 **Importar planilha** (CSV ou Excel `.xlsx`) e **backup** em JSON (com fotos).
+- 📥 **Importar planilha** (CSV ou Excel `.xlsx`): escolhe as colunas, define como separar receita e despesa (pelo sinal ou tudo de um tipo) e, na conferência, pode ajustar o tipo e a categoria de cada linha. Também há **backup** em JSON (com fotos).
 - 🧾 **Leitura de nota fiscal** (NFC-e): QR Code, consulta à página pública da SEFAZ, OCR no aparelho e tela de revisão antes de salvar. Também interpreta comprovantes do **Google Wallet / Google Pay**, dos apps dos bancos (Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago e PagBank: Pix enviado ou recebido, TED, boleto, compra no cartão) e da via do cliente das maquininhas (Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay e Sicredi), além de Pix Cobrança, recarga e débito. Prints em tema escuro são invertidos antes do OCR. O app sugere a forma de pagamento (Pix, cartão, dinheiro).
 - 🏷️ **Categoria automática:** sugere pela descrição (palavras-chave) e aprende com as correções.
 - 👨‍👩‍👧 **Modo família** e 🏢 **modo empresa:** contas próprias, perfil compartilhado, convite, papéis de administrador e membro (detalhes abaixo).
@@ -113,9 +117,9 @@ O fluxo, na ordem em que o app tenta:
 2. **Consulta à página pública da SEFAZ** pela function serverless `/api/nfce`, com **allowlist de hosts** (domínios `sefaz.*.gov.br` e afins) para evitar SSRF: rejeita IP direto, porta fora do padrão e redirecionamento para host não permitido. São Paulo tem parser específico; outros UFs na allowlist entram sob demanda. Preenche valor a pagar, data/hora, CNPJ, pagamento e itens.
 3. Se a SEFAZ falhar (captcha, fora do ar, UF ainda sem parser), faz **OCR no aparelho** (tesseract.js, com detecção de rotação). Se ainda faltar total ou data e a variável `OCR_SPACE_API_KEY` estiver configurada no servidor, tenta o fallback opcional **OCR.space** via `/api/ocr`. Sem essa chave, o app **não** chama OCR.space.
 4. Consulta o CNPJ na **BrasilAPI** (gratuita) para nome, endereço e CNAE, com cache local. Sem internet ou se a API falhar, esses campos ficam para preencher na revisão.
-5. **Sugere a categoria** e abre a **tela de revisão**. Nada é lançado automaticamente: a pessoa confere e só então salva. Dá para marcar como **parcelado** (2 a 48 parcelas).
+5. **Sugere a categoria** e abre a **tela de revisão**. Nada é lançado automaticamente: a pessoa confere e só então salva. Na revisão dá para trocar o tipo **Receita ↔ Despesa**; a lista de categorias e o rótulo da conta (**Recebido em** / **Pago com**) acompanham. Em despesa, dá para marcar como **parcelado** (2 a 48 parcelas).
 
-Também há leitores de comprovantes comuns: print do **Google Wallet / Google Pay**, apps dos bancos (Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago e PagBank: Pix enviado ou recebido, TED, boleto, compra no cartão), via do cliente das maquininhas (Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay e Sicredi), recarga e débito. No layout **Comprovante do Pix** (Pix Cobrança: *Valor pago*, *Para*), o app usa o valor pago e o recebedor, e ignora *Valor original* e *Vencimento*. Pix recebido entra como receita. Prints em tema escuro são invertidos antes do OCR. Ao importar, sugere a forma de pagamento correspondente (Pix, cartão ou dinheiro). NF-e em papel A4 (DANFE) e cupons SAT antigos entram só pelo OCR. Sempre há revisão antes de salvar.
+Também há leitores de comprovantes comuns: print do **Google Wallet / Google Pay**, apps dos bancos (Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago e PagBank: Pix enviado ou recebido, TED, boleto, compra no cartão), via do cliente das maquininhas (Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay e Sicredi), recarga e débito. No layout **Comprovante do Pix** (Pix Cobrança: *Valor pago*, *Para*), o app usa o valor pago e o recebedor, e ignora *Valor original* e *Vencimento*. Pix recebido, TED/transferência recebida e a via do estabelecimento da maquininha entram como receita; a via do cliente continua despesa, a não ser que você abra o leitor já como receita. Na revisão, o tipo pode ser trocado de Receita para Despesa (e o contrário) antes de salvar. Prints em tema escuro são invertidos antes do OCR. Ao importar, sugere a forma de pagamento correspondente (Pix, cartão ou dinheiro). NF-e em papel A4 (DANFE) e cupons SAT antigos entram só pelo OCR. Sempre há revisão antes de salvar.
 
 ## Segurança
 
@@ -157,6 +161,14 @@ O **VR - Ticket** é, ao mesmo tempo, uma **categoria de receita** (o crédito q
 No banco, a coluna `titular_id` só é permitida em contas do tipo `vr_ticket`. As políticas de segurança (RLS) continuam as mesmas: o `user_id` do lançamento é quem registrou.
 
 ## Novidades
+
+### v1.4.0 (30/11/2026)
+
+- O leitor de foto também funciona no lançamento de **receita**: no formulário de + Receita (e de despesa) há o botão **Ler nota ou comprovante**.
+- Aberto a partir de uma receita, o tipo permanece receita — não vira despesa. Categorias são as de receita; a conta aparece como **Recebido em**.
+- Na tela de revisão dá para **trocar Receita ↔ Despesa** antes de salvar; as categorias e o rótulo **Recebido em** / **Pago com** se ajustam.
+- Além do Pix recebido, o app reconhece sozinho **TED/transferência recebida** e a **via do estabelecimento** da maquininha (venda do lojista) como receita. A via do cliente continua despesa.
+- Na importação de planilha, cada linha pode ser receita ou despesa (pelo sinal do valor, ou todas de um tipo) e o tipo ainda pode ser ajustado na conferência.
 
 ### v1.3.0 (28/11/2026)
 
