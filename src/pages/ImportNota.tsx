@@ -9,6 +9,7 @@ import { aprender, sugerirCategoria } from '../categorizar'
 import { CampoData, CampoHora, Titulo } from '../components/ui'
 import { ir, tipoImportarNota, useRota } from '../rota'
 import { escolherContaPorPagamento } from '../contaPagamento'
+import { rotuloContaPorNatureza, rotuloSalvarPorNatureza, categoriasDoTipo, categoriaAposTrocaTipo } from '../revisaoTipo'
 import { ajustarNatureza } from '../comprovante'
 import type { Tipo } from '../db'
 const resumoComprovante = (c: NonNullable<DadosNota['comprovante']>) => [c.favorecido && `${c.natureza === 'receita' ? 'De' : 'Favorecido'}: ${c.favorecido}`, c.documento && `Doc: ${c.documento}`, c.instituicao && `Instituição: ${c.instituicao}`, c.bandeira && `Bandeira: ${c.bandeira}`, c.finalCartao && `Final ${c.finalCartao}`, c.parcelas && c.parcelas >= 2 && `${c.parcelas}x`, c.telefone && `Telefone: ${c.telefone}`, c.bancoPagador && `Pago via: ${c.bancoPagador}`, c.idTransacao && `ID: ${c.idTransacao}`].filter(Boolean).join(' · ')
@@ -71,7 +72,7 @@ export default function ImportNota() {
   const v = parseValorBR(valor)
   const somaItens = d?.itens.reduce((s, i) => s + (i.valor ?? 0), 0) ?? 0
   const natureza: Tipo = tipoLanc ?? d?.comprovante?.natureza ?? 'despesa'
-  const cats = todasCats.filter((c) => c.tipo === natureza)
+  const cats = categoriasDoTipo(todasCats, natureza)
 
   async function escolherTipo(t: Tipo) {
     if (t === natureza) return
@@ -84,8 +85,8 @@ export default function ImportNota() {
       return { ...atual, comprovante: comp, estabelecimento: est }
     })
     const fonte = d?.comprovante ? `${d.comprovante.favorecido ?? ''} ${d.comprovante.descricao}` : `${d?.estabelecimento ?? ''} ${d?.razaoSocial ?? ''}`
-    const catsNat = todasCats.filter((c) => c.tipo === t)
-    setCategoriaId((await sugerirCategoria(fonte, t, d?.cnae)) ?? catsNat.find((c) => c.nome === 'Outros' || c.nome === 'Outras receitas')?.id)
+    const sugerida = await sugerirCategoria(fonte, t, d?.cnae)
+    setCategoriaId(categoriaAposTrocaTipo(todasCats, t, undefined, sugerida ?? undefined))
   }
 
   const nParc = Math.max(0, Math.min(48, Math.floor(Number(String(nParcelas).replace(/\D/g, '')) || 0)))
@@ -126,10 +127,13 @@ export default function ImportNota() {
           <Camera size={48} className="mx-auto text-brand-600 mb-3" />
           <p className="mb-1 font-semibold">Fotografe o comprovante ou o cupom inteiro, bem iluminado e reto.</p>
           <p className="text-sm text-slate-500 mb-4">Funciona com nota fiscal, Google Wallet, comprovante do banco e via da maquininha. Se tiver QR Code, deixe ele aparecendo.</p>
-          <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto mb-6">
-            {(['despesa', 'receita'] as Tipo[]).map((tp) => (
-              <button key={tp} type="button" onClick={() => setTipoLanc(tp)} className={`btn py-3 text-base ${natureza === tp ? (tp === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{tp === 'despesa' ? '− Despesa' : '+ Receita'}</button>
-            ))}
+          <div className="max-w-sm mx-auto mb-6">
+            <label className="label">Tipo do lançamento</label>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo do lançamento">
+              {(['despesa', 'receita'] as Tipo[]).map((tp) => (
+                <button key={tp} type="button" aria-pressed={natureza === tp} onClick={() => setTipoLanc(tp)} className={`btn py-3 text-base ${natureza === tp ? (tp === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{tp === 'despesa' ? '− Despesa' : '+ Receita'}</button>
+              ))}
+            </div>
           </div>
           <p className="text-xs text-slate-500 mb-6">{natureza === 'receita' ? 'O lançamento será uma receita (Pix recebido, TED recebida, venda na maquininha…). Você pode trocar depois da leitura.' : 'O lançamento será uma despesa, a não ser que o comprovante seja um Pix ou uma transferência recebida.'}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -151,10 +155,14 @@ export default function ImportNota() {
             <div className="card space-y-3">
               <div><h2 className="font-bold text-lg">Confira os dados</h2>
                 <p className="text-xs text-slate-500">Lido via: {d.fontes.join(' + ') || 'nada encontrado — preencha manualmente'}. Corrija o que estiver errado e toque em Salvar.</p></div>
-              <div className="grid grid-cols-2 gap-2">
-                {(['despesa', 'receita'] as Tipo[]).map((tp) => (
-                  <button key={tp} type="button" onClick={() => { void escolherTipo(tp) }} className={`btn py-3 text-base ${natureza === tp ? (tp === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{tp === 'despesa' ? '− Despesa' : '+ Receita'}</button>
-                ))}
+              <div>
+                <label className="label">Tipo do lançamento</label>
+                <div className="grid grid-cols-2 gap-2" data-testid="tipo-lancamento" role="group" aria-label="Tipo do lançamento">
+                  {(['despesa', 'receita'] as Tipo[]).map((tp) => (
+                    <button key={tp} type="button" data-testid={`tipo-${tp}`} aria-pressed={natureza === tp} onClick={() => { void escolherTipo(tp) }} className={`btn py-3 text-base ${natureza === tp ? (tp === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{tp === 'despesa' ? '− Despesa' : '+ Receita'}</button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500 mt-1">Pode trocar se a leitura errou o tipo. A categoria e a conta se ajustam.</p>
               </div>
               {d.comprovante && <div className="rounded-xl bg-brand-50 dark:bg-slate-800 p-3 text-sm"><b>Comprovante ({ rotuloComprovante(d.comprovante.tipo) })</b><p className="text-xs text-slate-500 mt-1">{resumoComprovante(d.comprovante) || 'Confira os dados abaixo.'}</p></div>}
               <div><label className="label">{d.comprovante ? 'Descrição' : 'Estabelecimento'}</label><input className="input" value={d.estabelecimento ?? ''} onChange={(e) => set({ estabelecimento: e.target.value })} /></div>
@@ -168,7 +176,7 @@ export default function ImportNota() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="label">Categoria</label><select className="input" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>{cats.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
-                <div><label className="label">{natureza === 'receita' ? 'Recebido em' : 'Pago com'}</label><select className="input" value={contaId} onChange={(e) => setContaId(e.target.value)}>{contas.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
+                <div><label className="label">{rotuloContaPorNatureza(natureza)}</label><select className="input" value={contaId} onChange={(e) => setContaId(e.target.value)}>{contas.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
               </div>
               {natureza === 'despesa' && <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
                 <label className="flex items-center gap-3 text-sm font-medium">
@@ -194,7 +202,7 @@ export default function ImportNota() {
                   ))}</div></details>
               )}
               {d.url && <a className="text-xs text-brand-600 underline break-all" href={d.url} target="_blank" rel="noreferrer">Abrir nota no site da Sefaz</a>}
-              <button className="btn-primary w-full py-3.5 text-lg" disabled={!v || !categoriaId || !d.data || (natureza === 'despesa' && parcelado && nParc < 2)} onClick={salvar}><Check />{querParcelar ? `Salvar ${nParc} parcelas` : natureza === 'receita' ? 'Salvar receita' : 'Salvar despesa'}</button>
+              <button className="btn-primary w-full py-3.5 text-lg" disabled={!v || !categoriaId || !d.data || (natureza === 'despesa' && parcelado && nParc < 2)} onClick={salvar}><Check />{querParcelar ? `Salvar ${nParc} parcelas` : rotuloSalvarPorNatureza(natureza)}</button>
             </div>
           )}
         </div>

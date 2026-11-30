@@ -6,6 +6,7 @@ import { useCategorias, useContas } from '../hooks'
 import { brl, dataBR, parseDataBR, parseValorBR } from '../utils'
 import { normalizar, sugerirCategoria } from '../categorizar'
 import { Titulo } from '../components/ui'
+import { tipoLinhaPlanilha, categoriasDoTipo, categoriaAposTrocaTipo, type ModoTipoPlanilha } from '../revisaoTipo'
 
 type Linha = { ok: boolean; data: string; descricao: string; valor: number; tipo: Tipo; categoriaId?: string; dup: boolean; erro?: string }
 const CAMPOS = [['data', 'Data'], ['descricao', 'Descrição'], ['valor', 'Valor'], ['categoria', 'Categoria (opcional)']] as const
@@ -17,7 +18,7 @@ export default function ImportPlanilha() {
   const [arquivo, setArquivo] = useState('')
   const [rows, setRows] = useState<any[][]>([])
   const [map, setMap] = useState<Record<Campo, number>>({ data: -1, descricao: -1, valor: -1, categoria: -1 })
-  const [modo, setModo] = useState<'sinal' | 'despesa' | 'receita'>('sinal')
+  const [modo, setModo] = useState<ModoTipoPlanilha>('sinal')
   const [contaId, setContaId] = useState<string>()
   const [linhas, setLinhas] = useState<Linha[] | null>(null)
   const [msg, setMsg] = useState('')
@@ -48,7 +49,7 @@ export default function ImportPlanilha() {
     for (const r of rows.slice(1)) {
       const data = parseDataBR(r[map.data]), v = parseValorBR(r[map.valor]), descricao = String(r[map.descricao] ?? '').trim()
       if (!data || v === null || v === 0) { out.push({ ok: false, data: data ?? '', descricao: descricao || String(r.join(' ')).slice(0, 40), valor: Math.abs(v ?? 0), tipo: 'despesa', dup: false, erro: !data ? 'Data inválida' : 'Valor inválido' }); continue }
-      const tipo: Tipo = modo === 'sinal' ? (v < 0 ? 'despesa' : 'receita') : modo
+      const tipo: Tipo = tipoLinhaPlanilha(modo, v)
       let categoriaId: string | undefined
       if (map.categoria >= 0 && r[map.categoria]) categoriaId = cats.find((c) => c.tipo === tipo && normalizar(c.nome) === normalizar(String(r[map.categoria])))?.id
       categoriaId ??= await sugerirCategoria(descricao, tipo)
@@ -87,7 +88,7 @@ export default function ImportPlanilha() {
             ))}
           </div>
           <div className="grid md:grid-cols-2 gap-3 mb-4">
-            <div><label className="label">Como saber se é receita ou despesa?</label><select className="input" value={modo} onChange={(e) => setModo(e.target.value as any)}><option value="sinal">Valor negativo = despesa, positivo = receita</option><option value="despesa">Todas as linhas são despesas</option><option value="receita">Todas as linhas são receitas</option></select></div>
+            <div><label className="label">Como saber se é receita ou despesa?</label><select className="input" value={modo} onChange={(e) => setModo(e.target.value as ModoTipoPlanilha)}><option value="sinal">Valor negativo = despesa, positivo = receita</option><option value="despesa">Todas as linhas são despesas</option><option value="receita">Todas as linhas são receitas</option></select></div>
             <div><label className="label">Conta / cartão</label><select className="input" value={contaId} onChange={(e) => setContaId(e.target.value)}>{contas.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
           </div>
           <div className="overflow-x-auto mb-4"><table className="text-sm w-full"><thead><tr>{cab.map((c: any, i: number) => <th key={i} className="text-left p-2 bg-slate-100 dark:bg-slate-800 whitespace-nowrap">{String(c)}{Object.entries(map).filter(([, v]) => v === i).map(([k]) => <span key={k} className="ml-1 text-xs bg-brand-600 text-white rounded px-1">{k}</span>)}</th>)}</tr></thead>
@@ -98,14 +99,18 @@ export default function ImportPlanilha() {
       {linhas && (
         <div className="card">
           <h2 className="font-bold mb-1">3. Confira antes de salvar</h2>
-          <p className="text-sm text-slate-500 mb-3">Ajuste a categoria se precisar. Linhas repetidas (já importadas) vêm desmarcadas.</p>
+          <p className="text-sm text-slate-500 mb-3">Ajuste o tipo (receita ou despesa) e a categoria se precisar. Linhas repetidas (já importadas) vêm desmarcadas.</p>
           <div className="divide-y divide-slate-100 dark:divide-slate-800 mb-4">
             {linhas.map((l, i) => (
               <div key={i} className={`flex flex-wrap items-center gap-2 py-2 ${l.erro ? 'opacity-50' : ''}`}>
                 <input type="checkbox" className="w-5 h-5 accent-emerald-600" disabled={!!l.erro} checked={l.ok && !l.erro} onChange={(e) => upd(i, { ok: e.target.checked })} />
                 <span className="text-xs text-slate-500 w-20">{dataBR(l.data)}</span>
                 <span className="flex-1 min-w-[8rem] truncate">{l.descricao}{l.dup && <span className="ml-2 text-xs bg-amber-100 text-amber-800 rounded px-1">repetido</span>}{l.erro && <span className="ml-2 text-xs bg-rose-100 text-rose-800 rounded px-1">{l.erro}</span>}</span>
-                <select className="input py-1.5 w-auto text-sm" value={l.categoriaId ?? ''} onChange={(e) => upd(i, { categoriaId: e.target.value })}>{cats.filter((c) => c.tipo === l.tipo).map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select>
+                <select className="input py-1.5 w-auto text-sm" aria-label="Tipo" value={l.tipo} onChange={(e) => { const tipo = e.target.value as Tipo; upd(i, { tipo, categoriaId: categoriaAposTrocaTipo(cats, tipo, l.categoriaId) }) }}>
+                  <option value="despesa">Despesa</option>
+                  <option value="receita">Receita</option>
+                </select>
+                <select className="input py-1.5 w-auto text-sm" aria-label="Categoria" value={l.categoriaId ?? ''} onChange={(e) => upd(i, { categoriaId: e.target.value })}>{categoriasDoTipo(cats, l.tipo).map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select>
                 <b className={`w-28 text-right ${l.tipo === 'receita' ? 'text-brand-600' : 'text-rose-600'}`}>{l.tipo === 'receita' ? '+' : '−'} {brl(l.valor)}</b>
               </div>
             ))}
