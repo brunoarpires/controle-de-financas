@@ -1,6 +1,6 @@
 import jsQR from 'jsqr'
 import { db, type ItemNota } from './db'
-import { ehComprovante, interpretarComprovante, type DadosComprovante } from './comprovante'
+import { ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
 import { aplicarSefaz, consultarNfceSefaz, ocrSpaceFallback } from './nfceApi'
 import { cnpjValido, formatarCNPJ, parseDataBR, parseValorBR } from './utils'
 
@@ -399,10 +399,10 @@ export function interpretarTextoOCR(texto: string): Partial<DadosNota> {
 }
 
 /** Interpreta o texto já lido (OCR): comprovante bancário/maquininha ou cupom fiscal. Sem itens inventados em comprovante. */
-export function interpretarLeitura(texto: string): DadosNota {
+export function interpretarLeitura(texto: string, opts: OpcoesComprovante = {}): DadosNota {
   const r: DadosNota = { itens: [], fontes: ['OCR'] }
   if (ehComprovante(texto)) {
-    const c = interpretarComprovante(texto)
+    const c = interpretarComprovante(texto, opts)
     Object.assign(r, { comprovante: c, total: c.valor, data: c.data, hora: c.hora, estabelecimento: c.descricao, pagamento: c.pagamento })
     return r
   }
@@ -418,7 +418,7 @@ function ocrFraco(r: DadosNota) {
 }
 
 /** Fluxo completo: QR → SEFAZ → OCR (Tesseract) → OCR.space (opcional) → CNPJ. */
-export async function analisarNota(img: Blob, etapa: (msg: string, p?: number) => void): Promise<DadosNota> {
+export async function analisarNota(img: Blob, etapa: (msg: string, p?: number) => void, opts: OpcoesComprovante = {}): Promise<DadosNota> {
   const r: DadosNota = { itens: [], fontes: [] }
   etapa('Procurando o QR Code da nota…')
   const qr = await lerQRCode(img).catch(() => null)
@@ -439,7 +439,7 @@ export async function analisarNota(img: Blob, etapa: (msg: string, p?: number) =
       let texto = await executarOCR(img, (p) => etapa('Lendo o texto da nota (OCR)…', p))
       r.fontes.push('OCR')
       if (!qr) {
-        const l = interpretarLeitura(texto)
+        const l = interpretarLeitura(texto, opts)
         if (l.comprovante) { Object.assign(r, l); r.fontes = [...new Set([...r.fontes, ...l.fontes])]; return r }
       }
       const preencherOcr = (t: Partial<DadosNota>, sobrescrever = false) => {

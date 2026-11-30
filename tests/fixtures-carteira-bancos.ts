@@ -377,4 +377,36 @@ Clínica Exemplo
 25/11/2026 11:11`,
 })
 
+
+export const itauTedRecebida = add({
+  banco: 'Itaú', tipoDoc: 'ted_recebida', tipo: 'transferencia', pagamento: 'debito', natureza: 'receita',
+  valor: 1500, data: '2026-11-28', hora: '10:15', favorecido: /ana exemplo/i,
+  texto: `Itaú
+Comprovante de transferência recebida
+TED recebida
+Valor creditado
+R$ 1.500,00
+Você recebeu uma transferência
+De
+Ana Exemplo
+Banco
+Banco do Brasil
+28/11/2026 10:15`,
+})
+
+export const bradescoTedRecebida = add({
+  banco: 'Bradesco', tipoDoc: 'ted_recebida', tipo: 'transferencia', pagamento: 'debito', natureza: 'receita',
+  valor: 890.5, data: '2026-11-27', hora: '16:40', favorecido: /pedro exemplo/i,
+  texto: `Bradesco
+Transferência recebida
+TED
+Valor
+R$ 890,50
+Remetente
+Pedro Exemplo
+Instituição
+Nubank
+27/11/2026 16:40`,
+})
+
 export const casosBancos = casos

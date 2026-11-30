@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 30/11/2026
+
+- O leitor de foto (nota fiscal, Google Wallet, comprovante do banco e via da maquininha) também funciona no lançamento de **receita**, no mesmo fluxo da despesa.
+- No formulário de + Receita há o botão **Ler nota ou comprovante**. Aberto nesse contexto, o tipo permanece receita e não vira despesa.
+- O parser reconhece sozinho TED/transferência recebida e a **via do estabelecimento** da maquininha (venda do lojista) como receita. Pix recebido continua receita; a via do cliente permanece despesa, a não ser que você abra o leitor como receita.
+
 ## 1.3.0 — 28/11/2026
 
 - Leitor de comprovantes: print de transação do **Google Wallet / Google Pay** (Android, tema escuro), com data sem ano, limpeza de prefixos como `IFD*` e um único olho de valores já existente no app.

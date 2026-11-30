@@ -10,6 +10,7 @@ import { podeEditar } from '../sessao'
 import { urlFoto } from '../sync'
 import { useMembros } from '../hooks'
 import { rotuloContaComIcone, nomeTitular, TIPO_VR, ehCategoriaVr } from '../vrTicket'
+import { ir } from '../rota'
 
 export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFechar }: { tipoInicial?: Tipo; transacao?: Transacao; onFechar: () => void }) {
   const cats = useCategorias(), contas = useContas()
@@ -197,6 +198,11 @@ export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFe
           <button key={t} type="button" onClick={() => setTipo(t)} className={`btn py-3 text-base ${tipo === t ? (t === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{t === 'despesa' ? '− Despesa' : '+ Receita'}</button>
         ))}
       </div>
+      {!transacao && editavel && (
+        <button type="button" className="btn-ghost w-full mb-4 justify-center" onClick={() => { onFechar(); ir(`/importar/nota?tipo=${tipo}`) }}>
+          <Camera size={18} />Ler nota ou comprovante
+        </button>
+      )}
       <label className="label">{querParcelar ? 'Valor total' : 'Valor'}</label>
       <div className="relative mb-4"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-slate-400">R$</span>
         <input autoFocus={!transacao} inputMode="decimal" placeholder="0,00" className="input text-3xl font-bold pl-14 py-4" value={valor} onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))} disabled={!editavel} /></div>

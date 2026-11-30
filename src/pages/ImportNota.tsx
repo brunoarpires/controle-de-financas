@@ -7,13 +7,17 @@ import { analisarNota, consultarCNPJ, resumoCNPJ, type DadosNota } from '../nota
 import { rotuloComprovante } from '../comprovante'
 import { aprender, sugerirCategoria } from '../categorizar'
 import { CampoData, CampoHora, Titulo } from '../components/ui'
-import { ir } from '../rota'
+import { ir, tipoImportarNota, useRota } from '../rota'
 import { escolherContaPorPagamento } from '../contaPagamento'
+import { ajustarNatureza } from '../comprovante'
+import type { Tipo } from '../db'
 const resumoComprovante = (c: NonNullable<DadosNota['comprovante']>) => [c.favorecido && `${c.natureza === 'receita' ? 'De' : 'Favorecido'}: ${c.favorecido}`, c.documento && `Doc: ${c.documento}`, c.instituicao && `Instituição: ${c.instituicao}`, c.bandeira && `Bandeira: ${c.bandeira}`, c.finalCartao && `Final ${c.finalCartao}`, c.parcelas && c.parcelas >= 2 && `${c.parcelas}x`, c.telefone && `Telefone: ${c.telefone}`, c.bancoPagador && `Pago via: ${c.bancoPagador}`, c.idTransacao && `ID: ${c.idTransacao}`].filter(Boolean).join(' · ')
 const sem = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function ImportNota() {
   const todasCats = useCategorias(), contas = useContas()
+  const contexto = tipoImportarNota(useRota())
+  const [tipoLanc, setTipoLanc] = useState<Tipo | undefined>(contexto)
   const [foto, setFoto] = useState<Blob>()
   const [url, setUrl] = useState('')
   const [etapa, setEtapa] = useState<{ msg: string; p?: number } | null>(null)
@@ -32,15 +36,22 @@ export default function ImportNota() {
     setFoto(c); setUrl(URL.createObjectURL(c)); setD(null)
     setEtapa({ msg: 'Preparando…' })
     try {
-      const r = await analisarNota(f, (msg, p) => setEtapa({ msg, p }))
+      const forcar = tipoLanc ?? contexto
+      const r = await analisarNota(f, (msg, p) => setEtapa({ msg, p }), forcar ? { natureza: forcar } : {})
       r.data ??= hojeISO()
-      const comp = r.comprovante
+      let comp = r.comprovante
+      const nat = tipoLanc ?? comp?.natureza ?? 'despesa'
+      if (comp && comp.natureza !== nat) {
+        comp = ajustarNatureza(comp, nat)
+        r.comprovante = comp
+        r.estabelecimento = comp.descricao
+      }
       if (comp || r.pagamento) {
         const c = escolherContaPorPagamento(contas, comp?.pagamento ?? r.pagamento, comp?.bancoPagador, comp?.tipo)
         if (c) setContaId(c.id)
       }
+      if (!tipoLanc) setTipoLanc(nat)
       setD(r); setValor(r.total ? r.total.toFixed(2).replace('.', ',') : '')
-      const nat = comp?.natureza ?? 'despesa'
       const catsNat = todasCats.filter((c) => c.tipo === nat)
       const catRecarga = comp?.tipo === 'recarga' ? catsNat.find((c) => /telefon|celular|internet/i.test(sem(c.nome)))?.id : undefined
       if (catRecarga) setCategoriaId(catRecarga)
@@ -53,14 +64,29 @@ export default function ImportNota() {
     const r = await consultarCNPJ(d.cnpj); setBuscando(false)
     if (!r) return alert('Não foi possível consultar esse CNPJ agora. Confira o número ou preencha manualmente.')
     const s = resumoCNPJ(r); setD({ ...d, ...s, cnpj: formatarCNPJ(d.cnpj) })
-    const cat = await sugerirCategoria(`${s.estabelecimento} ${s.razaoSocial}`, 'despesa', s.cnae); if (cat) setCategoriaId(cat)
+    const cat = await sugerirCategoria(`${s.estabelecimento} ${s.razaoSocial}`, natureza, s.cnae); if (cat) setCategoriaId(cat)
   }
   const set = (p: Partial<DadosNota>) => setD({ ...d!, ...p })
   const setItem = (i: number, p: Partial<ItemNota>) => set({ itens: d!.itens.map((x, k) => (k === i ? { ...x, ...p } : x)) })
   const v = parseValorBR(valor)
   const somaItens = d?.itens.reduce((s, i) => s + (i.valor ?? 0), 0) ?? 0
-  const natureza = d?.comprovante?.natureza ?? 'despesa'
+  const natureza: Tipo = tipoLanc ?? d?.comprovante?.natureza ?? 'despesa'
   const cats = todasCats.filter((c) => c.tipo === natureza)
+
+  async function escolherTipo(t: Tipo) {
+    if (t === natureza) return
+    setTipoLanc(t)
+    setParcelado(false)
+    setD((atual) => {
+      if (!atual?.comprovante) return atual
+      const comp = ajustarNatureza(atual.comprovante, t)
+      const est = atual.estabelecimento === atual.comprovante.descricao ? comp.descricao : atual.estabelecimento
+      return { ...atual, comprovante: comp, estabelecimento: est }
+    })
+    const fonte = d?.comprovante ? `${d.comprovante.favorecido ?? ''} ${d.comprovante.descricao}` : `${d?.estabelecimento ?? ''} ${d?.razaoSocial ?? ''}`
+    const catsNat = todasCats.filter((c) => c.tipo === t)
+    setCategoriaId((await sugerirCategoria(fonte, t, d?.cnae)) ?? catsNat.find((c) => c.nome === 'Outros' || c.nome === 'Outras receitas')?.id)
+  }
 
   const nParc = Math.max(0, Math.min(48, Math.floor(Number(String(nParcelas).replace(/\D/g, '')) || 0)))
   const querParcelar = natureza === 'despesa' && parcelado && nParc >= 2
@@ -68,7 +94,7 @@ export default function ImportNota() {
   async function salvar() {
     if (!d || !v || !categoriaId || !contaId) return
     if (parcelado && nParc < 2) return
-    const descricao = d.estabelecimento?.trim() || 'Compra (nota fiscal)'
+    const descricao = d.estabelecimento?.trim() || d.comprovante?.descricao || (natureza === 'receita' ? 'Receita (comprovante)' : 'Compra (nota fiscal)')
     const fotoComp = foto && (await comprimirImagem(foto, 1280, 0.6))
     const nota = { cnpj: d.cnpj, chave: d.chave, url: d.url, estabelecimento: d.estabelecimento, razaoSocial: d.razaoSocial, endereco: d.endereco, cnae: d.cnae, itens: d.itens, comprovante: d.comprovante }
     const obsComp = d.comprovante ? resumoComprovante(d.comprovante) : undefined
@@ -94,12 +120,18 @@ export default function ImportNota() {
 
   return (
     <div>
-      <Titulo>Foto da nota fiscal</Titulo>
+      <Titulo>Foto da nota ou comprovante</Titulo>
       {!foto && (
         <div className="card text-center py-10">
           <Camera size={48} className="mx-auto text-brand-600 mb-3" />
-          <p className="mb-1 font-semibold">Fotografe o cupom inteiro, bem iluminado e reto.</p>
-          <p className="text-sm text-slate-500 mb-6">Se a nota tiver QR Code, deixe ele aparecendo: assim a leitura fica bem mais precisa.</p>
+          <p className="mb-1 font-semibold">Fotografe o comprovante ou o cupom inteiro, bem iluminado e reto.</p>
+          <p className="text-sm text-slate-500 mb-4">Funciona com nota fiscal, Google Wallet, comprovante do banco e via da maquininha. Se tiver QR Code, deixe ele aparecendo.</p>
+          <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto mb-6">
+            {(['despesa', 'receita'] as Tipo[]).map((tp) => (
+              <button key={tp} type="button" onClick={() => setTipoLanc(tp)} className={`btn py-3 text-base ${natureza === tp ? (tp === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{tp === 'despesa' ? '− Despesa' : '+ Receita'}</button>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500 mb-6">{natureza === 'receita' ? 'O lançamento será uma receita (Pix recebido, TED recebida, venda na maquininha…). Você pode trocar depois da leitura.' : 'O lançamento será uma despesa, a não ser que o comprovante seja um Pix ou uma transferência recebida.'}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <label className="btn-primary py-4 text-lg cursor-pointer"><Camera />Tirar foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
             <label className="btn-ghost py-4 text-lg cursor-pointer"><ImagePlus />Escolher da galeria<input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
@@ -119,6 +151,11 @@ export default function ImportNota() {
             <div className="card space-y-3">
               <div><h2 className="font-bold text-lg">Confira os dados</h2>
                 <p className="text-xs text-slate-500">Lido via: {d.fontes.join(' + ') || 'nada encontrado — preencha manualmente'}. Corrija o que estiver errado e toque em Salvar.</p></div>
+              <div className="grid grid-cols-2 gap-2">
+                {(['despesa', 'receita'] as Tipo[]).map((tp) => (
+                  <button key={tp} type="button" onClick={() => { void escolherTipo(tp) }} className={`btn py-3 text-base ${natureza === tp ? (tp === 'despesa' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white') : 'bg-slate-100 dark:bg-slate-800'}`}>{tp === 'despesa' ? '− Despesa' : '+ Receita'}</button>
+                ))}
+              </div>
               {d.comprovante && <div className="rounded-xl bg-brand-50 dark:bg-slate-800 p-3 text-sm"><b>Comprovante ({ rotuloComprovante(d.comprovante.tipo) })</b><p className="text-xs text-slate-500 mt-1">{resumoComprovante(d.comprovante) || 'Confira os dados abaixo.'}</p></div>}
               <div><label className="label">{d.comprovante ? 'Descrição' : 'Estabelecimento'}</label><input className="input" value={d.estabelecimento ?? ''} onChange={(e) => set({ estabelecimento: e.target.value })} /></div>
               {!d.comprovante && <div><label className="label">Razão social</label><input className="input" value={d.razaoSocial ?? ''} onChange={(e) => set({ razaoSocial: e.target.value })} placeholder="Opcional" /></div>}
@@ -131,7 +168,7 @@ export default function ImportNota() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="label">Categoria</label><select className="input" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>{cats.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
-                <div><label className="label">Pago com</label><select className="input" value={contaId} onChange={(e) => setContaId(e.target.value)}>{contas.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
+                <div><label className="label">{natureza === 'receita' ? 'Recebido em' : 'Pago com'}</label><select className="input" value={contaId} onChange={(e) => setContaId(e.target.value)}>{contas.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.nome}</option>)}</select></div>
               </div>
               {natureza === 'despesa' && <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-2">
                 <label className="flex items-center gap-3 text-sm font-medium">

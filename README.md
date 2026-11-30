@@ -115,7 +115,7 @@ O fluxo, na ordem em que o app tenta:
 4. Consulta o CNPJ na **BrasilAPI** (gratuita) para nome, endereço e CNAE, com cache local. Sem internet ou se a API falhar, esses campos ficam para preencher na revisão.
 5. **Sugere a categoria** e abre a **tela de revisão**. Nada é lançado automaticamente: a pessoa confere e só então salva. Dá para marcar como **parcelado** (2 a 48 parcelas).
 
-Também há leitores de comprovantes comuns: print do **Google Wallet / Google Pay**, apps dos bancos (Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago e PagBank: Pix enviado ou recebido, TED, boleto, compra no cartão), via do cliente das maquininhas (Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay e Sicredi), recarga e débito. No layout **Comprovante do Pix** (Pix Cobrança: *Valor pago*, *Para*), o app usa o valor pago e o recebedor, e ignora *Valor original* e *Vencimento*. Pix recebido entra como receita. Prints em tema escuro são invertidos antes do OCR. Ao importar, sugere a forma de pagamento correspondente (Pix, cartão ou dinheiro). NF-e em papel A4 (DANFE) e cupons SAT antigos entram só pelo OCR. Sempre há revisão antes de salvar.
+Também há leitores de comprovantes comuns: print do **Google Wallet / Google Pay**, apps dos bancos (Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago e PagBank: Pix enviado ou recebido, TED, boleto, compra no cartão), via do cliente das maquininhas (Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay e Sicredi), recarga e débito. No layout **Comprovante do Pix** (Pix Cobrança: *Valor pago*, *Para*), o app usa o valor pago e o recebedor, e ignora *Valor original* e *Vencimento*. Pix recebido, TED/transferência recebida e a via do estabelecimento da maquininha entram como receita; a via do cliente continua despesa, a não ser que você abra o leitor já como receita. Prints em tema escuro são invertidos antes do OCR. Ao importar, sugere a forma de pagamento correspondente (Pix, cartão ou dinheiro). NF-e em papel A4 (DANFE) e cupons SAT antigos entram só pelo OCR. Sempre há revisão antes de salvar.
 
 ## Segurança
 
@@ -157,6 +157,12 @@ O **VR - Ticket** é, ao mesmo tempo, uma **categoria de receita** (o crédito q
 No banco, a coluna `titular_id` só é permitida em contas do tipo `vr_ticket`. As políticas de segurança (RLS) continuam as mesmas: o `user_id` do lançamento é quem registrou.
 
 ## Novidades
+
+### v1.4.0 (30/11/2026)
+
+- O leitor de foto também funciona no lançamento de **receita**: no formulário de + Receita (e de despesa) há o botão **Ler nota ou comprovante**.
+- Aberto a partir de uma receita, o tipo permanece receita — não vira despesa. Categorias são as de receita; a conta aparece como **Recebido em**.
+- Além do Pix recebido, o app reconhece sozinho **TED/transferência recebida** e a **via do estabelecimento** da maquininha (venda do lojista) como receita. A via do cliente continua despesa.
 
 ### v1.3.0 (28/11/2026)
 
