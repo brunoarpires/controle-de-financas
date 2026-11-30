@@ -10,13 +10,13 @@ O código está aberto (licença MIT) para quem quiser rodar no próprio ambient
 |---|---|---|
 | ![Dashboard](docs/screenshots/desktop-dashboard.png) | ![Lançamentos](docs/screenshots/mobile-lancamentos.png) | ![Leitor de nota](docs/screenshots/desktop-leitor-nota.png) |
 
-| Orçamento (desktop) | Novo lançamento | Foto da nota (celular) |
+| Orçamento (desktop) | Novo lançamento | Revisão da NFC-e (celular) |
 |---|---|---|
 | ![Orçamento](docs/screenshots/desktop-orcamento.png) | ![Novo lançamento](docs/screenshots/desktop-novo-lancamento.png) | ![Leitor no celular](docs/screenshots/mobile-leitor-nota.png) |
 
-| Ajustes (modo local) | Importar planilha | Login do modo família |
+| Ajustes (modo local) | Conferência da planilha | Login do modo família |
 |---|---|---|
-| ![Ajustes](docs/screenshots/desktop-ajustes.png) | ![Planilha](docs/screenshots/desktop-importar-planilha-colunas.png) | ![Login](docs/screenshots/desktop-familia-login.png) |
+| ![Ajustes](docs/screenshots/desktop-ajustes.png) | ![Planilha](docs/screenshots/desktop-importar-planilha-revisao.png) | ![Login](docs/screenshots/desktop-familia-login.png) |
 
 | Família (convite e membros) | Escolher perfil | Início no modo família |
 |---|---|---|
