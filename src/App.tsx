@@ -1,7 +1,7 @@
 import { useTravado } from './bloqueio'
 import { useOcultos } from './hooks'
 import { ocultarValores } from './utils'
-import { Home, List, PieChart, Upload, Settings, Plus, Users, Cloud, CloudOff, RefreshCw, ArrowLeftRight } from 'lucide-react'
+import { Home, List, PieChart, Settings, Plus, Users, Cloud, CloudOff, RefreshCw, ArrowLeftRight, Bell } from 'lucide-react'
 import { useState, useSyncExternalStore, useEffect } from 'react'
 import { modoNuvem } from './supabase'
 import { useSessao, trocarPerfil } from './sessao'
@@ -16,12 +16,14 @@ import Importar from './pages/Importar'
 import ImportPlanilha from './pages/ImportPlanilha'
 import ImportNota from './pages/ImportNota'
 import Ajustes from './pages/Ajustes'
+import Avisos from './pages/Avisos'
+import { useAvisos } from './useAvisos'
 import TransacaoForm from './components/TransacaoForm'
 import type { Tipo } from './db'
 
 const NAV = [
   { r: '/', nome: 'Início', Icon: Home }, { r: '/lancamentos', nome: 'Lançamentos', Icon: List },
-  { r: '/importar', nome: 'Importar', Icon: Upload }, { r: '/orcamento', nome: 'Orçamento', Icon: PieChart }, { r: '/ajustes', nome: 'Ajustes', Icon: Settings },
+  { r: '/avisos', nome: 'Avisos', Icon: Bell }, { r: '/orcamento', nome: 'Orçamento', Icon: PieChart }, { r: '/ajustes', nome: 'Ajustes', Icon: Settings },
 ]
 
 function StatusSync({ compacto }: { compacto?: boolean }) {
@@ -75,9 +77,11 @@ function Principal() {
   const rota = useRota()
   const path = caminhoRota(rota)
   const [novo, setNovo] = useState<Tipo | null>(null)
+  const { avisos, atualizarApp, atualizando } = useAvisos()
   const ativo = (r: string) => (r === '/' ? path === '/' : path.startsWith(r))
   let pagina
   if (path.startsWith('/lancamentos')) pagina = <Lancamentos />
+  else if (path === '/avisos') pagina = <Avisos avisos={avisos} onAtualizar={atualizarApp} atualizando={atualizando} />
   else if (path === '/orcamento') pagina = <Orcamento />
   else if (path === '/importar/planilha') pagina = <ImportPlanilha />
   else if (path === '/importar/nota' || path.startsWith('/importar/nota/')) pagina = <ImportNota />
@@ -93,7 +97,15 @@ function Principal() {
         {modoNuvem && <BotaoPerfil />}
         <button className="btn-primary mb-4" onClick={() => setNovo('despesa')}><Plus size={18} /> Novo lançamento</button>
         {[...NAV, ...(modoNuvem ? [{ r: '/familia', nome: 'Perfil e membros', Icon: Users }] : [])].map(({ r, nome, Icon }) => (
-          <a key={r} href={'#' + r} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium ${ativo(r) ? 'bg-brand-50 text-brand-700 dark:bg-brand-700/20 dark:text-brand-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}><Icon size={20} />{nome}</a>
+          <a key={r} href={'#' + r} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium ${ativo(r) ? 'bg-brand-50 text-brand-700 dark:bg-brand-700/20 dark:text-brand-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+            <span className="relative shrink-0">
+              <Icon size={20} />
+              {r === '/avisos' && avisos.length > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 min-w-[1.1rem] h-[1.1rem] px-0.5 rounded-full bg-rose-600 text-white text-[10px] leading-[1.1rem] text-center font-bold">{avisos.length > 99 ? '99+' : avisos.length}</span>
+              )}
+            </span>
+            {nome}
+          </a>
         ))}
         {modoNuvem && <div className="mt-auto"><StatusSync /></div>}
       </aside>
@@ -103,7 +115,15 @@ function Principal() {
       </main>
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-5" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {NAV.map(({ r, nome, Icon }) => (
-          <a key={r} href={'#' + r} className={`flex flex-col items-center gap-0.5 py-2 min-w-0 text-[11px] leading-tight font-medium ${ativo(r) ? 'text-brand-600' : 'text-slate-500'}`}><Icon size={22} /><span className="truncate max-w-full px-0.5">{nome}</span></a>
+          <a key={r} href={'#' + r} className={`flex flex-col items-center gap-0.5 py-2 min-w-0 text-[11px] leading-tight font-medium ${ativo(r) ? 'text-brand-600' : 'text-slate-500'}`}>
+            <span className="relative">
+              <Icon size={22} />
+              {r === '/avisos' && avisos.length > 0 && (
+                <span data-testid="badge-avisos" className="absolute -top-1.5 -right-2.5 min-w-[1.1rem] h-[1.1rem] px-0.5 rounded-full bg-rose-600 text-white text-[10px] leading-[1.1rem] text-center font-bold">{avisos.length > 99 ? '99+' : avisos.length}</span>
+              )}
+            </span>
+            <span className="truncate max-w-full px-0.5">{nome}</span>
+          </a>
         ))}
       </nav>
       {!path.startsWith('/importar/') && (

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 — 01/12/2026
+
+- Nova aba **Avisos** na navegação (Início, Lançamentos, Avisos, Orçamento, Ajustes), com um número nos avisos pendentes. A importação de nota e planilha continua pelos atalhos do Início.
+- Aviso de **atualização do app**: `version.json` gerado a cada build (versão, build e um resumo curto), sem cache e fora do precache do service worker. O app consulta ao abrir, ao voltar o foco/visibilidade e a cada 5 minutos, e pede `registration.update()`. O service worker usa `registerType: 'prompt'`. **Atualizar agora** envia `SKIP_WAITING`, limpa só o Cache Storage e recarrega — não mexe em localStorage, IndexedDB nem no login. O aviso desaparece depois da atualização e só volta em uma versão mais nova.
+- Outros avisos a partir dos dados do app: orçamento da categoria em 80% ou estourado, parcelas nos próximos 7 dias e mês ainda sem lançamentos (quando já houve lançamentos antes).
+
 ## 1.4.0 — 30/11/2026
 
 - O leitor de foto (nota fiscal, Google Wallet, comprovante do banco e via da maquininha) também funciona no lançamento de **receita**, no mesmo fluxo da despesa.
