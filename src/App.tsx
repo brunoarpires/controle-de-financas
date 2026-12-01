@@ -24,7 +24,7 @@ import type { Tipo } from './db'
 
 const NAV = [
   { r: '/', nome: 'Início', Icon: Home }, { r: '/lancamentos', nome: 'Lançamentos', Icon: List },
-  { r: '/avisos', nome: 'Avisos', Icon: Bell }, { r: '/orcamento', nome: 'Orçamento', Icon: PieChart }, { r: '/ajustes', nome: 'Ajustes', Icon: Settings },
+  { r: '/orcamento', nome: 'Orçamento', Icon: PieChart }, { r: '/avisos', nome: 'Avisos', Icon: Bell }, { r: '/ajustes', nome: 'Ajustes', Icon: Settings },
 ]
 
 function StatusSync({ compacto }: { compacto?: boolean }) {
