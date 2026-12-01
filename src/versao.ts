@@ -1,9 +1,9 @@
 /** Versão instalada nesta build. A cada publicação, atualize a versão e o texto curto de novidades. */
 
-export const VERSAO_APP = '1.5.0'
+export const VERSAO_APP = '1.5.1'
 
 export const NOVIDADES_APP =
-  'Nova aba Avisos: o app avisa quando sai uma versão nova e quando um orçamento chega perto do limite ou estoura. Com um toque, o app se atualiza sozinho, sem apagar seus dados nem o login.'
+  'O botão + agora reúne despesa, receita, foto do comprovante e planilha. No Início ficam só os botões − Despesa e + Receita.'
 
 export type InfoVersao = {
   versao: string
