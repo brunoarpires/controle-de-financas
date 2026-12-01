@@ -2,7 +2,7 @@ import { useTravado } from './bloqueio'
 import { useOcultos } from './hooks'
 import { ocultarValores } from './utils'
 import { Home, List, PieChart, Settings, Plus, Users, Cloud, CloudOff, RefreshCw, ArrowLeftRight, Bell } from 'lucide-react'
-import { useState, useSyncExternalStore, useEffect } from 'react'
+import { useState, useSyncExternalStore, useEffect, useRef, useCallback } from 'react'
 import { modoNuvem } from './supabase'
 import { useSessao, trocarPerfil } from './sessao'
 import { syncAssinar, syncEstado, sincronizar, limparErroSync } from './sync'
@@ -19,6 +19,7 @@ import Ajustes from './pages/Ajustes'
 import Avisos from './pages/Avisos'
 import { useAvisos } from './useAvisos'
 import TransacaoForm from './components/TransacaoForm'
+import { MenuMais, gatilhoMaisProps, type AcaoMais } from './components/MenuMais'
 import type { Tipo } from './db'
 
 const NAV = [
@@ -77,7 +78,15 @@ function Principal() {
   const rota = useRota()
   const path = caminhoRota(rota)
   const [novo, setNovo] = useState<Tipo | null>(null)
+  const [menuMais, setMenuMais] = useState(false)
+  const ancoraMais = useRef<HTMLButtonElement>(null)
+  const fecharMenu = useCallback(() => setMenuMais(false), [])
   const { avisos, atualizarApp, atualizando } = useAvisos()
+  function escolherMais(acao: AcaoMais) {
+    fecharMenu()
+    if (acao === 'despesa' || acao === 'receita') setNovo(acao)
+    else ir(acao === 'nota' ? '/importar/nota' : '/importar/planilha')
+  }
   const ativo = (r: string) => (r === '/' ? path === '/' : path.startsWith(r))
   let pagina
   if (path.startsWith('/lancamentos')) pagina = <Lancamentos />
@@ -95,7 +104,7 @@ function Principal() {
       <aside className="hidden md:flex md:w-60 lg:w-64 shrink-0 flex-col gap-1 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sticky top-0 h-screen self-start">
         <div className="flex items-center gap-2 px-2 mb-6"><img src="/icon.svg" className="w-9 h-9" alt="" /><div className="min-w-0"><div className="font-bold text-lg leading-tight">Minhas Finanças</div>{modoNuvem && <div className="text-xs text-slate-500 truncate">{ses.eu?.nome}</div>}</div></div>
         {modoNuvem && <BotaoPerfil />}
-        <button className="btn-primary mb-4" onClick={() => setNovo('despesa')}><Plus size={18} /> Novo lançamento</button>
+        <button ref={ancoraMais} type="button" className="btn-primary mb-4" data-testid="botao-mais" onClick={() => setMenuMais((v) => !v)} {...gatilhoMaisProps(menuMais)}><Plus size={18} /> Novo lançamento</button>
         {[...NAV, ...(modoNuvem ? [{ r: '/familia', nome: 'Perfil e membros', Icon: Users }] : [])].map(({ r, nome, Icon }) => (
           <a key={r} href={'#' + r} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium ${ativo(r) ? 'bg-brand-50 text-brand-700 dark:bg-brand-700/20 dark:text-brand-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
             <span className="relative shrink-0">
@@ -127,8 +136,9 @@ function Principal() {
         ))}
       </nav>
       {!path.startsWith('/importar/') && (
-        <button aria-label="Novo lançamento" onClick={() => setNovo('despesa')} className="md:hidden fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 w-14 h-14 rounded-full bg-brand-600 text-white shadow-lg flex items-center justify-center active:scale-95"><Plus size={28} /></button>
+        <button type="button" data-testid="botao-mais-fab" aria-label="Novo lançamento" onClick={() => setMenuMais((v) => !v)} {...gatilhoMaisProps(menuMais)} className="md:hidden fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 w-14 h-14 rounded-full bg-brand-600 text-white shadow-lg flex items-center justify-center active:scale-95"><Plus size={28} /></button>
       )}
+      <MenuMais aberto={menuMais} onFechar={fecharMenu} onEscolher={escolherMais} ancoraRef={ancoraMais} />
       {novo && <TransacaoForm tipoInicial={novo} onFechar={() => setNovo(null)} />}
     </div>
   )

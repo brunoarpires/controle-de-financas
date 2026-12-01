@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 — 01/12/2026
+
+- O botão **+** (flutuante no celular e **Novo lançamento** no computador) abre um menu com **Despesa**, **Receita**, **Foto / comprovante** e **Planilha**.
+- Os atalhos de foto e planilha saíram do Início; os botões **− Despesa** e **+ Receita** continuam lá.
+
 ## 1.5.0 — 01/12/2026
 
 - Nova aba **Avisos** na navegação (Início, Lançamentos, Avisos, Orçamento, Ajustes), com um número nos avisos pendentes. A importação de nota e planilha continua pelos atalhos do Início.

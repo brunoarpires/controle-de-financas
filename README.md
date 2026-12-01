@@ -44,7 +44,7 @@ Mais telas em [`docs/screenshots/`](docs/screenshots) (criar perfil, recuperar s
 ## Funcionalidades
 
 - 🏠 **Início:** saldo do mês, receitas × despesas, gráfico de gastos por categoria, evolução dos últimos 6 meses, alertas de orçamento e últimos lançamentos.
-- 🔔 **Avisos:** aba na navegação (menu inferior no celular, lateral no computador), com um número nos avisos pendentes. Avisa quando sai uma **versão nova** do app (botão **Atualizar agora**, sem apagar dados nem o login), quando uma categoria de orçamento chega a 80% ou estoura, quando há parcelas nos próximos 7 dias, e quando o mês ainda não tem lançamentos (se já houve em meses anteriores). A importação de nota e planilha continua no Início.
+- 🔔 **Avisos:** aba na navegação (menu inferior no celular, lateral no computador), com um número nos avisos pendentes. Avisa quando sai uma **versão nova** do app (botão **Atualizar agora**, sem apagar dados nem o login), quando uma categoria de orçamento chega a 80% ou estoura, quando há parcelas nos próximos 7 dias, e quando o mês ainda não tem lançamentos (se já houve em meses anteriores). A importação de nota e planilha fica no botão **+**, junto com despesa e receita.
 - 💸 **Lançamentos:** botões de *− Despesa* e *+ Receita*, edição e exclusão, filtro por mês, categoria e tipo, busca por texto, foto do comprovante e parcelas (até 48).
 - 📂 **Categorias e contas:** ícone (emoji) e cor editáveis; contas, cartões e formas de pagamento (**Pix** e **VR - Ticket**).
 - 🎫 **VR - Ticket:** cada ticket tem um titular (integrante do perfil) que identifica de quem é o saldo. Qualquer integrante pode lançar crédito (receita) ou gasto (despesa) no ticket de qualquer pessoa. O painel mostra o saldo de cada ticket; no lançamento aparece quem registrou e de quem é o ticket.
@@ -167,6 +167,11 @@ O **VR - Ticket** é, ao mesmo tempo, uma **categoria de receita** (o crédito q
 No banco, a coluna `titular_id` só é permitida em contas do tipo `vr_ticket`. As políticas de segurança (RLS) continuam as mesmas: o `user_id` do lançamento é quem registrou.
 
 ## Novidades
+
+### v1.5.1 (01/12/2026)
+
+- O botão **+** (e **Novo lançamento** no computador) passa a ser o caminho único para lançar e importar: abre um menu com **Despesa**, **Receita**, **Foto / comprovante** e **Planilha**.
+- Os atalhos de foto e planilha saíram do Início; **− Despesa** e **+ Receita** continuam na tela inicial.
 
 ### v1.5.0 (01/12/2026)
 
