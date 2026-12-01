@@ -4,6 +4,7 @@
 
 - O botão **+** (flutuante no celular e **Novo lançamento** no computador) abre um menu com **Despesa**, **Receita**, **Foto / comprovante** e **Planilha**.
 - Os atalhos de foto e planilha saíram do Início; os botões **− Despesa** e **+ Receita** continuam lá.
+- A aba **Avisos** passa para o lado de **Ajustes**. O menu fica: Início, Lançamentos, Orçamento, Avisos, Ajustes.
 
 ## 1.5.0 — 01/12/2026
 

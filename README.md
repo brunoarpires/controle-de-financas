@@ -172,6 +172,7 @@ No banco, a coluna `titular_id` só é permitida em contas do tipo `vr_ticket`. 
 
 - O botão **+** (e **Novo lançamento** no computador) passa a ser o caminho único para lançar e importar: abre um menu com **Despesa**, **Receita**, **Foto / comprovante** e **Planilha**.
 - Os atalhos de foto e planilha saíram do Início; **− Despesa** e **+ Receita** continuam na tela inicial.
+- A aba **Avisos** fica ao lado de **Ajustes**. O menu é Início, Lançamentos, Orçamento, Avisos, Ajustes.
 
 ### v1.5.0 (01/12/2026)
 

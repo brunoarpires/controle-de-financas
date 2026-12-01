@@ -3,7 +3,7 @@
 export const VERSAO_APP = '1.5.1'
 
 export const NOVIDADES_APP =
-  'O botão + agora reúne despesa, receita, foto do comprovante e planilha. No Início ficam só os botões − Despesa e + Receita.'
+  'O botão + reúne despesa, receita, foto do comprovante e planilha. A aba Avisos fica ao lado de Ajustes.'
 
 export type InfoVersao = {
   versao: string
