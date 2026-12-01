@@ -16,6 +16,25 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--lang=pt-BR'],
 })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function abrirLancamento(p, tipo = 'despesa') {
+  const rotulo = tipo === 'receita' ? 'Receita' : 'Despesa'
+  const fab = await p.$('[data-testid="botao-mais-fab"]')
+  const visivel = fab && await fab.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0
+  })
+  const botao = visivel ? fab : await p.$('[data-testid="botao-mais"]')
+  if (!botao) throw new Error('botão + não encontrado')
+  await botao.click()
+  await p.waitForSelector('[data-testid="menu-mais"]', { timeout: 5000 })
+  const ok = await p.$$eval('[data-testid="menu-mais"] button', (els, t) => {
+    const e = els.find((el) => (el.textContent || '').includes(t))
+    if (e) e.click()
+    return !!e
+  }, rotulo)
+  if (!ok) throw new Error('opção do menu + não encontrada: ' + rotulo)
+}
 let falhas = 0
 
 async function checarCampos(p, rotulo) {
@@ -58,7 +77,7 @@ for (const vp of VPS) {
   // Novo lançamento
   await p.goto(BASE + '/#/', { waitUntil: 'networkidle0' })
   await sleep(400)
-  await p.$$eval('button', (els) => els.find((e) => e.textContent.includes('− Despesa'))?.click())
+  await abrirLancamento(p, 'despesa')
   await sleep(500)
   await p.waitForSelector('input[aria-label="Data"]')
   // Preenche horário para mostrar valor legível
@@ -81,7 +100,7 @@ for (const vp of VPS) {
   await sleep(300)
 
   // Editar lançamento: cria um e abre
-  await p.$$eval('button', (els) => els.find((e) => e.textContent.includes('− Despesa'))?.click())
+  await abrirLancamento(p, 'despesa')
   await sleep(400)
   await p.type('input[placeholder="0,00"]', '15,50')
   await p.type('input[placeholder^="Ex.:"]', 'Teste horário mobile')

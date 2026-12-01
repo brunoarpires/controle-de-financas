@@ -23,9 +23,29 @@ async function criarConta(p, nome, email) {
   await p.type('input[placeholder="Seu nome"]', nome); await p.type('input[type=email]', email); await p.type('input[type=password]', 'senha123')
   await clicar(p, 'Criar conta', 'button:not([type=button])')
 }
+
+async function abrirLancamento(p, tipo = 'despesa') {
+  const rotulo = tipo === 'receita' ? 'Receita' : 'Despesa'
+  const fab = await p.$('[data-testid="botao-mais-fab"]')
+  const visivel = fab && await fab.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0
+  })
+  const botao = visivel ? fab : await p.$('[data-testid="botao-mais"]')
+  if (!botao) throw new Error('botão + não encontrado')
+  await botao.click()
+  await p.waitForSelector('[data-testid="menu-mais"]', { timeout: 5000 })
+  const ok = await p.$$eval('[data-testid="menu-mais"] button', (els, t) => {
+    const e = els.find((el) => (el.textContent || '').includes(t))
+    if (e) e.click()
+    return !!e
+  }, rotulo)
+  if (!ok) throw new Error('opção do menu + não encontrada: ' + rotulo)
+}
+
 async function lancar(p, tipo, valor, desc, cat) {
   await p.goto(BASE + '/#/'); await esperarTexto(p, 'Saldo do mês')
-  await clicar(p, tipo === 'despesa' ? '− Despesa' : '+ Receita'); await sleep(300)
+  await abrirLancamento(p, tipo); await sleep(300)
   await p.type('input[placeholder="0,00"]', valor); await p.type('input[placeholder^="Ex.:"]', desc); await sleep(500)
   if (cat) await clicar(p, cat, 'button'); await clicar(p, 'Salvar', 'button'); await sleep(400)
 }

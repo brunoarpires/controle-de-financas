@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.2 — 01/12/2026
+
+- No Início, saem os botões grandes **− Despesa** e **+ Receita**. Para lançar, use só o botão **+** (Despesa, Receita, Foto / comprovante e Planilha).
+
+
 ## 1.5.1 — 01/12/2026
 
 - O botão **+** (flutuante no celular e **Novo lançamento** no computador) abre um menu com **Despesa**, **Receita**, **Foto / comprovante** e **Planilha**.
