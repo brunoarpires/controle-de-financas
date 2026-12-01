@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { NOVIDADES_APP, VERSAO_APP } from './src/versao.ts'
 
 /** Em `vite dev`, espelha as functions `/api/nfce` e `/api/ocr` (mesmo código da Vercel). */
 function apiDevPlugin(): Plugin {
@@ -48,16 +49,55 @@ function apiDevPlugin(): Plugin {
   }
 }
 
+
+const buildId = process.env.VERCEL_GIT_COMMIT_SHA || process.env.VITE_BUILD_ID || VERSAO_APP
+
+function financasVersao(): Plugin {
+  const corpo = JSON.stringify({
+    versao: VERSAO_APP,
+    buildId,
+    novidades: NOVIDADES_APP,
+  }, null, 2)
+  return {
+    name: 'financas-versao',
+    config() {
+      return {
+        define: {
+          'import.meta.env.VITE_APP_VERSION': JSON.stringify(VERSAO_APP),
+          'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId),
+        },
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split('?')[0]
+        if (url === '/version.json') {
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-store')
+          res.end(corpo)
+          return
+        }
+        next()
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: corpo })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [apiDevPlugin(), react(), VitePWA({
-    registerType: 'autoUpdate',
+  plugins: [financasVersao(), apiDevPlugin(), react(), VitePWA({
+    registerType: 'prompt',
     includeAssets: ['icon.svg'],
     manifest: { name: 'Minhas Finanças', short_name: 'Finanças', lang: 'pt-BR', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#059669',
       icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg,png}'],
       maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-      navigateFallbackDenylist: [/^\/api\//],
+      skipWaiting: false,
+      clientsClaim: true,
+      navigateFallbackDenylist: [/^\/api\//, /^\/version\.json/],
       runtimeCaching: [
         { urlPattern: /^https:\/\/(cdn\.jsdelivr\.net|tessdata\.projectnaptha\.com|unpkg\.com)\//, handler: 'CacheFirst', options: { cacheName: 'ocr-assets', expiration: { maxEntries: 30, maxAgeSeconds: 60*60*24*90 } } },
         { urlPattern: /^https:\/\/brasilapi\.com\.br\/api\/cnpj\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'cnpj', expiration: { maxEntries: 500 } } },

@@ -30,6 +30,11 @@ O código está aberto (licença MIT) para quem quiser rodar no próprio ambient
 |---|---|---|
 | ![Receita desktop](docs/screenshots/desktop-comprovante-receita.png) | ![Receita celular](docs/screenshots/mobile-comprovante-receita.png) | ![Tipo despesa](docs/screenshots/desktop-comprovante-tipo-despesa.png) |
 
+
+| Avisos (computador) | Atualização disponível | Avisos (celular) |
+|---|---|---|
+| ![Avisos](docs/screenshots/desktop-avisos.png) | ![Atualizar](docs/screenshots/desktop-avisos-atualizacao.png) | ![Avisos no celular](docs/screenshots/mobile-avisos-atualizacao.png) |
+
 | Perfil empresa | Sem internet | Início no celular (modo escuro) |
 |---|---|---|
 | ![Empresa](docs/screenshots/desktop-perfil-empresa.png) | ![Offline](docs/screenshots/desktop-offline.png) | ![Modo escuro](screenshots/mobile-dashboard-escuro.png) |
@@ -39,6 +44,7 @@ Mais telas em [`docs/screenshots/`](docs/screenshots) (criar perfil, recuperar s
 ## Funcionalidades
 
 - 🏠 **Início:** saldo do mês, receitas × despesas, gráfico de gastos por categoria, evolução dos últimos 6 meses, alertas de orçamento e últimos lançamentos.
+- 🔔 **Avisos:** aba na navegação (menu inferior no celular, lateral no computador), com um número nos avisos pendentes. Avisa quando sai uma **versão nova** do app (botão **Atualizar agora**, sem apagar dados nem o login), quando uma categoria de orçamento chega a 80% ou estoura, quando há parcelas nos próximos 7 dias, e quando o mês ainda não tem lançamentos (se já houve em meses anteriores). A importação de nota e planilha continua no Início.
 - 💸 **Lançamentos:** botões de *− Despesa* e *+ Receita*, edição e exclusão, filtro por mês, categoria e tipo, busca por texto, foto do comprovante e parcelas (até 48).
 - 📂 **Categorias e contas:** ícone (emoji) e cor editáveis; contas, cartões e formas de pagamento (**Pix** e **VR - Ticket**).
 - 🎫 **VR - Ticket:** cada ticket tem um titular (integrante do perfil) que identifica de quem é o saldo. Qualquer integrante pode lançar crédito (receita) ou gasto (despesa) no ticket de qualquer pessoa. O painel mostra o saldo de cada ticket; no lançamento aparece quem registrou e de quem é o ticket.
@@ -161,6 +167,12 @@ O **VR - Ticket** é, ao mesmo tempo, uma **categoria de receita** (o crédito q
 No banco, a coluna `titular_id` só é permitida em contas do tipo `vr_ticket`. As políticas de segurança (RLS) continuam as mesmas: o `user_id` do lançamento é quem registrou.
 
 ## Novidades
+
+### v1.5.0 (01/12/2026)
+
+- Nova aba **Avisos** no menu (Início, Lançamentos, Avisos, Orçamento, Ajustes). A importação de nota e planilha continua pelos atalhos do Início.
+- Quando sai uma versão nova, o app avisa e o botão **Atualizar agora** carrega a novidade sem apagar dados nem o login. O aviso some depois da atualização e só volta em uma versão mais nova.
+- Também avisa orçamento perto do limite ou estourado, parcelas dos próximos 7 dias e mês ainda sem lançamentos.
 
 ### v1.4.0 (30/11/2026)
 
