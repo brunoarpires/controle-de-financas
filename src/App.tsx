@@ -97,7 +97,7 @@ function Principal() {
   else if (path.startsWith('/importar')) pagina = <Importar />
   else if (path === '/ajustes') pagina = <Ajustes />
   else if (path === '/familia' && modoNuvem) pagina = <Familia />
-  else pagina = <Dashboard onNovo={setNovo} />
+  else pagina = <Dashboard />
 
   return (
     <div className="min-h-full md:flex">

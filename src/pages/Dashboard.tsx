@@ -2,14 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts'
 import { TrendingUp, TrendingDown, AlertTriangle, Eye, EyeOff } from 'lucide-react'
-import { db, type Tipo, type Transacao } from '../db'
+import { db, type Transacao } from '../db'
 import { useCategorias, useContas, mapaPorId, useMembros, usePessoa, useOcultos } from '../hooks'
 import { transacaoDaPessoa, saldosVrPorConta, rotuloConta } from '../vrTicket'
 import { useSessao } from '../sessao'
 import { ocultarValores, brl, mesAtual, nomeMes, somaMes, dataBR, saldoLancamentos } from '../utils'
 import { SeletorMes, FiltroMembro } from '../components/ui'
 
-export default function Dashboard({ onNovo }: { onNovo: (t: Tipo) => void }) {
+export default function Dashboard() {
   const [mes, setMes] = useState(mesAtual())
   const ocultos = useOcultos()
   const cats = mapaPorId(useCategorias())
@@ -66,10 +66,6 @@ export default function Dashboard({ onNovo }: { onNovo: (t: Tipo) => void }) {
         </div>
       </div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button className="btn py-4 bg-rose-600 text-white text-base" onClick={() => onNovo('despesa')}>− Despesa</button>
-        <button className="btn py-4 bg-brand-600 text-white text-base" onClick={() => onNovo('receita')}>+ Receita</button>
-      </div>
       {saldosVr.length > 0 && (
         <div className="card">
           <h2 className="font-bold mb-1">Saldo VR - Ticket</h2>
@@ -116,7 +112,7 @@ export default function Dashboard({ onNovo }: { onNovo: (t: Tipo) => void }) {
       )}
       <div className="card">
         <div className="flex justify-between items-center mb-2"><h2 className="font-bold">Últimos lançamentos</h2><a href="#/lancamentos" className="text-sm text-brand-600 font-semibold">Ver todos</a></div>
-        {ultimos.length === 0 ? <p className="text-slate-500 text-sm">Toque em <b>− Despesa</b> ou <b>+ Receita</b> para começar.</p> : ultimos.map((t) => (
+        {ultimos.length === 0 ? <p className="text-slate-500 text-sm">Toque no botão <b>+</b> para lançar uma despesa ou uma receita.</p> : ultimos.map((t) => (
           <div key={t.id} className="flex items-center gap-3 py-2 border-b last:border-0 border-slate-100 dark:border-slate-800">
             <span className="text-xl w-9 h-9 rounded-full flex items-center justify-center" style={{ background: (cats.get(t.categoriaId)?.cor ?? '#999') + '33' }}>{cats.get(t.categoriaId)?.icone}</span>
             <div className="flex-1 min-w-0"><div className="font-medium truncate flex items-center gap-1">{t.descricao}{t.parcelaTotal && t.parcelaTotal >= 2 && <span className="text-[10px] font-semibold bg-slate-200 dark:bg-slate-700 rounded px-1.5">{t.parcelaNumero}/{t.parcelaTotal}</span>}</div><div className="text-xs text-slate-500">{dataBR(t.data)}{contas.get(t.contaId) && ` · ${rotuloConta(contas.get(t.contaId)!, membrosMap)}`}{membros.length > 1 && t.userId && ` · lançado por ${membrosMap.get(t.userId)?.nome ?? 'ex-membro'}`}</div></div>

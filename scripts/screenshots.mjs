@@ -3,6 +3,25 @@ import puppeteer from 'puppeteer-core'
 const BASE = process.env.BASE ?? 'http://localhost:4173'
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--lang=pt-BR'], env: { ...process.env, LANG: 'pt_BR.UTF-8', LANGUAGE: 'pt_BR' } })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function abrirLancamento(p, tipo = 'despesa') {
+  const rotulo = tipo === 'receita' ? 'Receita' : 'Despesa'
+  const fab = await p.$('[data-testid="botao-mais-fab"]')
+  const visivel = fab && await fab.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0
+  })
+  const botao = visivel ? fab : await p.$('[data-testid="botao-mais"]')
+  if (!botao) throw new Error('botão + não encontrado')
+  await botao.click()
+  await p.waitForSelector('[data-testid="menu-mais"]', { timeout: 5000 })
+  const ok = await p.$$eval('[data-testid="menu-mais"] button', (els, t) => {
+    const e = els.find((el) => (el.textContent || '').includes(t))
+    if (e) e.click()
+    return !!e
+  }, rotulo)
+  if (!ok) throw new Error('opção do menu + não encontrada: ' + rotulo)
+}
 const clickText = async (p, txt) => { await p.$$eval('button,a,label', (els, t) => els.find((e) => e.textContent.includes(t))?.click(), txt) }
 const shot = (p, n) => p.screenshot({ path: `screenshots/${n}.png`, fullPage: true })
 
@@ -27,7 +46,7 @@ async function rodar(nome, viewport, popular) {
   await p.goto(BASE + '/#/'); await sleep(1500); await shot(p, `${nome}-dashboard`)
   await p.goto(BASE + '/#/lancamentos'); await sleep(1000); await p.screenshot({ path: `screenshots/${nome}-lancamentos.png` })
   // Novo lançamento (formulário)
-  await p.goto(BASE + '/#/'); await sleep(500); await clickText(p, '− Despesa'); await sleep(300)
+  await p.goto(BASE + '/#/'); await sleep(500); await abrirLancamento(p, 'despesa'); await sleep(300)
   await p.type('input[placeholder="0,00"]', '42,90'); await p.type('input[placeholder^="Ex.:"]', 'Padaria Pão Quente'); await sleep(800)
   await p.screenshot({ path: `screenshots/${nome}-novo-lancamento.png` })
   await clickText(p, 'Salvar'); await sleep(500)
