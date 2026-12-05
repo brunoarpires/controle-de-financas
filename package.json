@@ -12,7 +12,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "test:api": "node scripts/e2e-api.mjs",
     "test:e2e-familia": "node scripts/e2e-familia.mjs",
-    "supabase:local": "node scripts/supabase-local.mjs"
+    "supabase:local": "node scripts/supabase-local.mjs",
+    "docs:pdf": "node scripts/gerar-pdfs.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.109.0",
@@ -32,6 +33,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "autoprefixer": "^10.6.1",
+    "md-to-pdf": "^5.2.5",
     "oxlint": "^1.88.0",
     "pg": "^8.23.1",
     "postcss": "^8.5.31",
