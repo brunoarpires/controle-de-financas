@@ -3,6 +3,7 @@ import { db, type ItemNota } from './db'
 import { ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
 import { aplicarSefaz, consultarNfceSefaz, ocrSpaceFallback } from './nfceApi'
 import { cnpjValido, formatarCNPJ, parseDataBR, parseValorBR } from './utils'
+import { ehPDF, prepararPDFParaAnalise } from './pdf'
 
 export interface DadosNota {
   estabelecimento?: string; razaoSocial?: string; cnpj?: string; endereco?: string; cnae?: string
@@ -420,6 +421,25 @@ function ocrFraco(r: DadosNota) {
 /** Fluxo completo: QR → SEFAZ → OCR (Tesseract) → OCR.space (opcional) → CNPJ. */
 export async function analisarNota(img: Blob, etapa: (msg: string, p?: number) => void, opts: OpcoesComprovante = {}): Promise<DadosNota> {
   const r: DadosNota = { itens: [], fontes: [] }
+  
+  // Se é PDF, processa de forma diferente
+  if (ehPDF(img)) {
+    etapa('Processando PDF…')
+    const { fonte, dados } = await prepararPDFParaAnalise(img)
+    
+    if (fonte === 'pdf-texto') {
+      // PDF com texto: usa o texto diretamente
+      r.fontes.push('PDF (texto)')
+      const interpretado = interpretarLeitura(dados as string, opts)
+      Object.assign(r, interpretado)
+    } else {
+      // PDF escaneado: usa a imagem renderizada
+      r.fontes.push('PDF (escaneado)')
+      img = dados as Blob
+      // Continua o fluxo normal de OCR abaixo
+    }
+  }
+  
   etapa('Procurando o QR Code da nota…')
   const qr = await lerQRCode(img).catch(() => null)
   if (qr) { Object.assign(r, interpretarQR(qr)); r.fontes.push('QR Code') }

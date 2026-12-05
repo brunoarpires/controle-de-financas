@@ -85,6 +85,7 @@ As migrations criam todas as tabelas, funções, triggers e políticas de segura
    - `20261105000000_lancamentos_parcelas.sql`
    - `20261125203000_conta_pix.sql`
    - `20261126160000_vr_ticket.sql`
+   - `20261205000000_pdf_comprovantes.sql`
 3. Cole o conteúdo de cada arquivo no editor e clique em **Run**.
 4. Repita até executar todas as migrations.
 
@@ -319,9 +320,10 @@ Você também pode rodar `supabase/tests/rls_test.sql` no SQL Editor de um proje
 
 ### Leitura de nota não funciona
 
-- **QR Code ilegível**: O app precisa de um QR legível na foto. Se estiver tremido, escuro ou muito pequeno, o jsQR pode falhar.
+- **QR Code ilegível**: O app precisa de um QR legível na foto ou PDF. Se estiver tremido, escuro ou muito pequeno, o jsQR pode falhar.
 - **UF não suportada**: São Paulo tem parser específico. Outras UFs dependem da allowlist e de parser (adicione sob demanda).
 - **SEFAZ fora do ar**: Se a consulta falhar, o app tenta OCR no aparelho (Tesseract). Se quiser reforço, configure `OCR_SPACE_API_KEY`.
+- **PDFs escaneados**: PDFs sem texto são renderizados como imagem e processados via OCR (pode demorar um pouco mais).
 - **Internet**: A consulta SEFAZ, BrasilAPI (CNPJ) e OCR.space (opcional) precisam de internet.
 
 ### OCR.space não funciona

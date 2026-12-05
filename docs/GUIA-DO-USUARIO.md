@@ -143,14 +143,15 @@ Também funciona em receita. O tipo permanece receita (não vira despesa). Veja 
 
 ### Foto / comprovante
 
-Tire uma foto ou escolha uma imagem da galeria para o app ler e preencher os dados automaticamente.
+Tire uma foto, escolha uma imagem da galeria ou **selecione um arquivo PDF** para o app ler e preencher os dados automaticamente.
 
 Funciona com:
-- **Nota fiscal eletrônica (NFC-e)**: QR Code da nota.
+- **Nota fiscal eletrônica (NFC-e)**: QR Code da nota (imagem ou PDF).
 - **Comprovantes de apps de banco**: Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank (Pix enviado ou recebido, TED, boleto, compra no cartão).
 - **Google Wallet / Google Pay**: Print de transação.
 - **Via da maquininha**: Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay, Sicredi.
 - **Pix Cobrança**: Comprovante do Pix (valor pago, recebedor).
+- **Arquivos PDF**: Extrai texto automaticamente de PDFs digitais ou processa PDFs escaneados via OCR.
 
 O app mostra uma tela de **revisão** onde você pode conferir e ajustar os dados antes de salvar. Nada é lançado automaticamente.
 
@@ -289,12 +290,12 @@ No lançamento, a lista mostra **quem lançou** e **de quem é o ticket**. O fil
 
 ## Leitura de nota e comprovantes
 
-O app lê notas fiscais e comprovantes automaticamente, preenchendo os campos do lançamento para você.
+O app lê notas fiscais e comprovantes automaticamente, preenchendo os campos do lançamento para você. **Aceita imagens e arquivos PDF**.
 
 **Como funciona:**
 
 1. Clique no botão **+** e escolha **Foto / comprovante** (ou, dentro do formulário de despesa/receita, clique em **Ler nota ou comprovante**).
-2. Tire uma foto ou escolha uma imagem da galeria.
+2. Tire uma foto, escolha uma imagem da galeria ou **selecione um arquivo PDF**.
 3. O app tenta ler:
    - **QR Code da NFC-e**: Consulta a página pública da SEFAZ para pegar valor, data, estabelecimento, CNPJ e forma de pagamento.
    - **OCR no aparelho**: Se a SEFAZ falhar (ou não houver QR), usa o Tesseract para ler o texto da imagem.
@@ -303,7 +304,10 @@ O app lê notas fiscais e comprovantes automaticamente, preenchendo os campos do
 
 **O que o app reconhece:**
 
-- **Nota fiscal eletrônica (NFC-e)**: QR Code da nota (SP tem parser específico; outras UFs dependem de OCR).
+- **Nota fiscal eletrônica (NFC-e)**: QR Code da nota (SP tem parser específico; outras UFs dependem de OCR). Aceita imagens e PDFs.
+- **Arquivos PDF**: 
+  - PDFs digitais (com texto): extração automática usando pdf.js.
+  - PDFs escaneados (sem texto): renderiza a primeira página como imagem e processa via OCR.
 - **Google Wallet / Google Pay**: Print de transação do Google (data, valor, estabelecimento).
 - **Apps de banco**: Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank:
   - Pix enviado ou recebido

@@ -32,9 +32,9 @@ Mais telas em [`docs/screenshots/`](docs/screenshots).
 ## ✨ Principais funcionalidades
 
 - 🏠 **Início:** saldo total e do mês, receitas × despesas, gráfico por categoria, evolução dos últimos 6 meses, alertas de orçamento e últimos lançamentos
-- 💸 **Lançamentos:** lista de receitas e despesas com filtros, busca, foto do comprovante e parcelas (até 48)
-- 🧾 **Leitura de nota fiscal** (NFC-e): QR Code, consulta SEFAZ, OCR no aparelho e tela de revisão
-- 🧾 **Leitura de comprovantes:** Google Wallet, apps dos bancos (Nubank, Itaú, Bradesco, BB, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank), via da maquininha (Stone, Cielo, Rede, Getnet, etc.)
+- 💸 **Lançamentos:** lista de receitas e despesas com filtros, busca, foto/PDF do comprovante e parcelas (até 48)
+- 🧾 **Leitura de nota fiscal** (NFC-e): QR Code, consulta SEFAZ, OCR no aparelho e tela de revisão; **suporta PDFs** (extração de texto com pdf.js ou OCR de PDFs escaneados)
+- 🧾 **Leitura de comprovantes:** Google Wallet, apps dos bancos (Nubank, Itaú, Bradesco, BB, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank), via da maquininha (Stone, Cielo, Rede, Getnet, etc.); **aceita imagens e PDFs**
 - 📊 **Orçamento** mensal por categoria com barras de progresso e alerta ao chegar a 80% e ao estourar
 - 📥 **Importar planilha** (CSV ou Excel): escolhe colunas, define tipo por sinal, ajusta na conferência; **backup** em JSON (com fotos)
 - 🏷️ **Categoria automática:** sugere pela descrição e aprende com as correções
@@ -51,7 +51,7 @@ Veja mais detalhes no **[Guia do Usuário](docs/GUIA-DO-USUARIO.md)**.
 
 ## 🏗️ Stack técnica
 
-React 19, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), Supabase (Auth, Postgres com RLS, Storage), Recharts, SheetJS (xlsx), tesseract.js, jsQR, vite-plugin-pwa (Workbox), Vercel Functions (/api/nfce, /api/ocr) e BrasilAPI (CNPJ).
+React 19, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), Supabase (Auth, Postgres com RLS, Storage), Recharts, SheetJS (xlsx), tesseract.js, jsQR, pdf.js, vite-plugin-pwa (Workbox), Vercel Functions (/api/nfce, /api/ocr) e BrasilAPI (CNPJ).
 
 Veja a **[documentação de instalação](docs/INSTALACAO.md)** para detalhes completos sobre configuração e publicação.
 
@@ -61,8 +61,8 @@ Veja a **[documentação de instalação](docs/INSTALACAO.md)** para detalhes co
 
 Veja o histórico completo de versões no [CHANGELOG.md](CHANGELOG.md).
 
-**Última versão: v1.5.2 (01/12/2026)**
-- No Início, saem os botões grandes **− Despesa** e **+ Receita**. Para lançar, use só o botão **+** (Despesa, Receita, Foto / comprovante e Planilha).
+**Última versão: v1.6.0 (05/12/2026)**
+- **Suporte a anexar arquivos PDF como comprovantes**: extração de texto com pdf.js, PDFs escaneados via OCR, mesma tela de revisão, salvos no Storage ou localmente.
 
 ---
 
