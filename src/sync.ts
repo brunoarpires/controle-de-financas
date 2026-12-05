@@ -12,7 +12,7 @@ const SRV: Record<Tabela, { tabela: string; conflito: string; pk: string }> = {
 function paraServidor(t: Tabela, r: any, familia_id: string): any {
   switch (t) {
     case 'transacoes': return { id: r.id, familia_id, tipo: r.tipo, valor: r.valor, data: r.data, descricao: r.descricao ?? '', categoria_id: r.categoriaId ?? null, conta_id: r.contaId ?? null,
-      observacao: (typeof r.observacao === 'string' ? r.observacao.trim() : r.observacao) || null, hora: r.hora || null, foto_path: r.fotoPath ?? null, nota: r.nota ?? null,
+      observacao: (typeof r.observacao === 'string' ? r.observacao.trim() : r.observacao) || null, hora: r.hora || null, foto_path: r.fotoPath ?? null, foto_tipo: r.fotoTipo ?? null, nota: r.nota ?? null,
       parcela_grupo_id: r.parcelaGrupoId ?? null, parcela_numero: r.parcelaNumero ?? null, parcela_total: r.parcelaTotal ?? null,
       criado_em: new Date(r.criadoEm ?? Date.now()).toISOString(), excluido: false }
     case 'categorias': return { id: r.id, familia_id, nome: r.nome, icone: r.icone, cor: r.cor, tipo: r.tipo, excluido: false }
@@ -24,7 +24,7 @@ function paraServidor(t: Tabela, r: any, familia_id: string): any {
 function deServidor(t: Tabela, r: any): any {
   switch (t) {
     case 'transacoes': return { id: r.id, tipo: r.tipo, valor: Number(r.valor), data: r.data, descricao: r.descricao, categoriaId: r.categoria_id ?? '', contaId: r.conta_id ?? '',
-      userId: r.user_id, observacao: r.observacao ?? undefined, hora: r.hora ? String(r.hora).slice(0, 5) : undefined, fotoPath: r.foto_path ?? undefined, nota: r.nota ?? undefined, criadoEm: Date.parse(r.criado_em),
+      userId: r.user_id, observacao: r.observacao ?? undefined, hora: r.hora ? String(r.hora).slice(0, 5) : undefined, fotoPath: r.foto_path ?? undefined, fotoTipo: r.foto_tipo ?? undefined, nota: r.nota ?? undefined, criadoEm: Date.parse(r.criado_em),
       parcelaGrupoId: r.parcela_grupo_id ?? undefined, parcelaNumero: r.parcela_numero ?? undefined, parcelaTotal: r.parcela_total ?? undefined }
     case 'categorias': return { id: r.id, nome: r.nome, icone: r.icone, cor: r.cor, tipo: r.tipo }
     case 'contas': return { id: r.id, nome: r.nome, tipo: r.tipo, icone: r.icone, titularId: r.titular_id ?? undefined }
@@ -61,8 +61,10 @@ async function enviar(fam: string, db: BD) {
       const row: any = await db.table(p.tabela).get(p.id)
       if (!row) { await db.pendentes.delete(p.chave); continue }
       if (p.tabela === 'transacoes' && row.foto && !row.fotoPath) {
-        const caminho = `${fam}/${row.id}.jpg`
-        const up = await supabase!.storage.from('notas').upload(caminho, row.foto, { upsert: true, contentType: row.foto.type || 'image/jpeg' })
+        const extensao = row.fotoTipo === 'pdf' ? 'pdf' : 'jpg'
+        const contentType = row.fotoTipo === 'pdf' ? 'application/pdf' : (row.foto.type || 'image/jpeg')
+        const caminho = `${fam}/${row.id}.${extensao}`
+        const up = await supabase!.storage.from('notas').upload(caminho, row.foto, { upsert: true, contentType })
         if (up.error && ehErroDeRede(up.error)) throw up.error
         if (!up.error) { row.fotoPath = caminho; await db.transacoes.update(row.id, { fotoPath: caminho }) }
         else console.warn('Falha ao enviar foto', up.error)

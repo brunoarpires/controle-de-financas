@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.6.0 — 05/12/2026
+
+- **Suporte a anexar arquivos PDF como comprovantes**: Agora é possível anexar arquivos PDF além de fotos (imagens) em lançamentos de despesas e receitas.
+  - Seleção de PDF nos mesmos lugares onde antes só aceitava foto: botão + → Foto/comprovante, formulário de edição de lançamento.
+  - Extração automática de texto de PDFs com texto (usando pdf.js).
+  - PDFs escaneados (sem texto) são renderizados como imagem e processados via OCR, como fotos normais.
+  - PDFs passam pela mesma tela de revisão que imagens, com leitura de valor, data, estabelecimento, forma de pagamento etc.
+  - Arquivos PDF são salvos no Storage privado (modo família) ou localmente (modo local), como as fotos.
+  - Visualização e download de PDFs anexados aos lançamentos.
+  - Backup e sincronização funcionam com anexos PDF.
+  - Interface atualizada para deixar claro que aceita "imagem ou PDF".
+  - Nova coluna `foto_tipo` no banco de dados para distinguir entre imagens e PDFs.
+  - Migration SQL: `supabase/migrations/20261205000000_pdf_comprovantes.sql` adiciona coluna `foto_tipo` na tabela `lancamentos`.
+
 ## 1.5.2 — 01/12/2026
 
 - No Início, saem os botões grandes **− Despesa** e **+ Receita**. Para lançar, use só o botão **+** (Despesa, Receita, Foto / comprovante e Planilha).

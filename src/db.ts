@@ -3,7 +3,7 @@ import Dexie, { type EntityTable } from 'dexie'
 export type Tipo = 'receita' | 'despesa'
 export interface ItemNota { descricao: string; quantidade?: number | null; valor?: number | null }
 export interface NotaInfo { comprovante?: import('./comprovante').DadosComprovante; cnpj?: string; chave?: string; url?: string; estabelecimento?: string; razaoSocial?: string; endereco?: string; cnae?: string; itens?: ItemNota[] }
-export interface Transacao { id: string; tipo: Tipo; valor: number; data: string; hora?: string; descricao: string; categoriaId: string; contaId: string; userId?: string; observacao?: string; foto?: Blob; fotoPath?: string; nota?: NotaInfo; criadoEm: number; parcelaGrupoId?: string; parcelaNumero?: number; parcelaTotal?: number }
+export interface Transacao { id: string; tipo: Tipo; valor: number; data: string; hora?: string; descricao: string; categoriaId: string; contaId: string; userId?: string; observacao?: string; foto?: Blob; fotoPath?: string; fotoTipo?: 'image' | 'pdf'; nota?: NotaInfo; criadoEm: number; parcelaGrupoId?: string; parcelaNumero?: number; parcelaTotal?: number }
 export interface Categoria { id: string; nome: string; icone: string; cor: string; tipo: Tipo }
 export type TipoConta = 'conta' | 'cartao' | 'dinheiro' | 'pix' | 'vr_ticket'
 export interface Conta { id: string; nome: string; tipo: TipoConta; icone: string; titularId?: string }
