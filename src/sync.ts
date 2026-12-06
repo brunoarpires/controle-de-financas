@@ -61,13 +61,14 @@ async function enviar(fam: string, db: BD) {
       const row: any = await db.table(p.tabela).get(p.id)
       if (!row) { await db.pendentes.delete(p.chave); continue }
       if (p.tabela === 'transacoes' && row.foto && !row.fotoPath) {
-        const extensao = row.fotoTipo === 'pdf' ? 'pdf' : 'jpg'
-        const contentType = row.fotoTipo === 'pdf' ? 'application/pdf' : (row.foto.type || 'image/jpeg')
+        const ehPDF = row.fotoTipo === 'pdf' || row.foto.type === 'application/pdf'
+        const extensao = ehPDF ? 'pdf' : 'jpg'
         const caminho = `${fam}/${row.id}.${extensao}`
+        const contentType = ehPDF ? 'application/pdf' : (row.foto.type || 'image/jpeg')
         const up = await supabase!.storage.from('notas').upload(caminho, row.foto, { upsert: true, contentType })
         if (up.error && ehErroDeRede(up.error)) throw up.error
         if (!up.error) { row.fotoPath = caminho; await db.transacoes.update(row.id, { fotoPath: caminho }) }
-        else console.warn('Falha ao enviar foto', up.error)
+        else console.warn('Falha ao enviar foto/PDF', up.error)
       }
       erro = (await supabase!.from(cfg.tabela).upsert(paraServidor(p.tabela, row, fam), { onConflict: cfg.conflito })).error
     }
