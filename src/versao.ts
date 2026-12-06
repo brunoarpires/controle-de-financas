@@ -1,9 +1,9 @@
 /** Versão instalada nesta build. A cada publicação, atualize a versão e o texto curto de novidades. */
 
-export const VERSAO_APP = '1.5.2'
+export const VERSAO_APP = '1.6.0'
 
 export const NOVIDADES_APP =
-  'No Início, despesa e receita entram só pelo botão +.'
+  'Agora aceita PDF de comprovante, além de foto. Docs separadas (PDF).'
 
 export type InfoVersao = {
   versao: string

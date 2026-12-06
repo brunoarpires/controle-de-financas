@@ -33,7 +33,8 @@ export default function ImportNota() {
   useEffect(() => { if (!contaId && contas[0]) setContaId(contas[0].id) }, [contas, contaId])
 
   async function escolher(f: File) {
-    const c = await comprimirImagem(f, 1600, 0.8)
+    const ehPDF = f.type === 'application/pdf'
+    const c = ehPDF ? f : await comprimirImagem(f, 1600, 0.8)
     setFoto(c); setUrl(URL.createObjectURL(c)); setD(null)
     setEtapa({ msg: 'Preparando…' })
     try {
@@ -96,7 +97,9 @@ export default function ImportNota() {
     if (!d || !v || !categoriaId || !contaId) return
     if (parcelado && nParc < 2) return
     const descricao = d.estabelecimento?.trim() || d.comprovante?.descricao || (natureza === 'receita' ? 'Receita (comprovante)' : 'Compra (nota fiscal)')
-    const fotoComp = foto && (await comprimirImagem(foto, 1280, 0.6))
+    const ehPDF = foto?.type === 'application/pdf'
+    const fotoComp = foto && (ehPDF ? foto : await comprimirImagem(foto, 1280, 0.6))
+    const fotoTipo: 'image' | 'pdf' | undefined = fotoComp ? (ehPDF ? 'pdf' : 'image') : undefined
     const nota = { cnpj: d.cnpj, chave: d.chave, url: d.url, estabelecimento: d.estabelecimento, razaoSocial: d.razaoSocial, endereco: d.endereco, cnae: d.cnae, itens: d.itens, comprovante: d.comprovante }
     const obsComp = d.comprovante ? resumoComprovante(d.comprovante) : undefined
     const obs = [obsLivre.trim(), obsComp].filter(Boolean).join(' · ') || undefined
@@ -108,12 +111,13 @@ export default function ImportNota() {
         id: uuid(), tipo: natureza, valor: valorParc, data: addMeses(d.data!, i),
         hora: i === 0 ? (d.hora || undefined) : undefined,
         descricao, categoriaId, contaId, foto: i === 0 ? fotoComp || undefined : undefined,
+        fotoTipo: i === 0 ? fotoTipo : undefined,
         criadoEm: agora + i, nota: i === 0 ? nota : undefined, observacao: i === 0 ? obs : undefined,
         parcelaGrupoId: grupo, parcelaNumero: i + 1, parcelaTotal: nParc,
       }))
       await salvarReg('transacoes', rows)
     } else {
-      await salvarReg('transacoes', { id: uuid(), tipo: natureza, valor: Math.abs(v), data: d.data!, hora: d.hora || undefined, descricao, categoriaId, contaId, foto: fotoComp || undefined, criadoEm: Date.now(), nota, observacao: obs })
+      await salvarReg('transacoes', { id: uuid(), tipo: natureza, valor: Math.abs(v), data: d.data!, hora: d.hora || undefined, descricao, categoriaId, contaId, foto: fotoComp || undefined, fotoTipo, criadoEm: Date.now(), nota, observacao: obs })
     }
     await aprender(descricao, categoriaId)
     ir('/lancamentos')
@@ -126,7 +130,7 @@ export default function ImportNota() {
         <div className="card text-center py-10">
           <Camera size={48} className="mx-auto text-brand-600 mb-3" />
           <p className="mb-1 font-semibold">Fotografe o comprovante ou o cupom inteiro, bem iluminado e reto.</p>
-          <p className="text-sm text-slate-500 mb-4">Funciona com nota fiscal, Google Wallet, comprovante do banco e via da maquininha. Se tiver QR Code, deixe ele aparecendo.</p>
+          <p className="text-sm text-slate-500 mb-4">Funciona com nota fiscal, Google Wallet, comprovante do banco e via da maquininha. Aceita foto ou arquivo PDF. Se tiver QR Code, deixe ele aparecendo.</p>
           <div className="max-w-sm mx-auto mb-6">
             <label className="label">Tipo do lançamento</label>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo do lançamento">
@@ -137,15 +141,27 @@ export default function ImportNota() {
           </div>
           <p className="text-xs text-slate-500 mb-6">{natureza === 'receita' ? 'O lançamento será uma receita (Pix recebido, TED recebida, venda na maquininha…). Você pode trocar depois da leitura.' : 'O lançamento será uma despesa, a não ser que o comprovante seja um Pix ou uma transferência recebida.'}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <label className="btn-primary py-4 text-lg cursor-pointer"><Camera />Tirar foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
-            <label className="btn-ghost py-4 text-lg cursor-pointer"><ImagePlus />Escolher da galeria<input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
+            <label className="btn-primary py-4 text-lg cursor-pointer"><Camera />Tirar foto<input type="file" accept="image/*,application/pdf" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
+            <label className="btn-ghost py-4 text-lg cursor-pointer"><ImagePlus />Escolher arquivo<input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
           </div>
         </div>
       )}
       {foto && (
         <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 items-start">
-          <div className="card p-2 md:sticky md:top-4"><img src={url} alt="Nota fiscal" className="rounded-xl w-full max-h-[70vh] object-contain" />
-            <button className="btn-ghost w-full mt-2 text-sm" onClick={() => { setFoto(undefined); setD(null) }}>Usar outra foto</button></div>
+          <div className="card p-2 md:sticky md:top-4">
+            {foto.type === 'application/pdf' ? (
+              <div className="flex flex-col items-center justify-center py-10 text-center">
+                <div className="text-6xl mb-4">📄</div>
+                <p className="font-semibold text-lg mb-2">Arquivo PDF</p>
+                <p className="text-sm text-slate-500 mb-4">O app lerá o texto ou a imagem do PDF</p>
+                <a href={url} target="_blank" rel="noreferrer" className="text-sm text-brand-600 hover:underline">
+                  Abrir PDF
+                </a>
+              </div>
+            ) : (
+              <img src={url} alt="Nota fiscal" className="rounded-xl w-full max-h-[70vh] object-contain" />
+            )}
+            <button className="btn-ghost w-full mt-2 text-sm" onClick={() => { setFoto(undefined); setD(null) }}>Usar outro arquivo</button></div>
           {etapa && (
             <div className="card text-center py-10"><Loader2 className="animate-spin mx-auto text-brand-600 mb-3" size={36} /><p className="font-semibold">{etapa.msg}</p>
               {etapa.p !== undefined && <div className="h-2 bg-slate-200 dark:bg-slate-800 rounded-full mt-3 overflow-hidden"><div className="h-full bg-brand-500" style={{ width: `${Math.round(etapa.p * 100)}%` }} /></div>}

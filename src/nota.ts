@@ -418,31 +418,49 @@ function ocrFraco(r: DadosNota) {
   return r.total == null || !r.data
 }
 
-/** Fluxo completo: QR → SEFAZ → OCR (Tesseract) → OCR.space (opcional) → CNPJ. */
-export async function analisarNota(img: Blob, etapa: (msg: string, p?: number) => void, opts: OpcoesComprovante = {}): Promise<DadosNota> {
+/** 
+ * Processa arquivo (imagem ou PDF) para análise.
+ * Se for PDF com texto, interpreta diretamente; se for PDF escaneado ou imagem, usa OCR.
+ */
+async function processarArquivo(arquivo: Blob, etapa: (msg: string, p?: number) => void): Promise<{ tipo: 'pdf-texto' | 'pdf-imagem' | 'imagem'; dados: string | Blob; fontePDF?: string }> {
+  if (ehPDF(arquivo)) {
+    etapa('Lendo o PDF…')
+    const { fonte, dados } = await prepararPDFParaAnalise(arquivo)
+    return { tipo: fonte, dados, fontePDF: fonte === 'pdf-texto' ? 'PDF (texto)' : 'PDF (escaneado)' }
+  }
+  return { tipo: 'imagem', dados: arquivo }
+}
+
+/** Fluxo completo: QR → SEFAZ → OCR (Tesseract) → OCR.space (opcional) → CNPJ. Aceita imagem ou PDF. */
+export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: number) => void, opts: OpcoesComprovante = {}): Promise<DadosNota> {
   const r: DadosNota = { itens: [], fontes: [] }
   
-  // Se é PDF, processa de forma diferente
-  if (ehPDF(img)) {
-    etapa('Processando PDF…')
-    const { fonte, dados } = await prepararPDFParaAnalise(img)
-    
-    if (fonte === 'pdf-texto') {
-      // PDF com texto: usa o texto diretamente
-      r.fontes.push('PDF (texto)')
-      const interpretado = interpretarLeitura(dados as string, opts)
-      Object.assign(r, interpretado)
-    } else {
-      // PDF escaneado: usa a imagem renderizada
-      r.fontes.push('PDF (escaneado)')
-      img = dados as Blob
-      // Continua o fluxo normal de OCR abaixo
-    }
+  // Processa arquivo (PDF ou imagem)
+  const { tipo, dados, fontePDF } = await processarArquivo(arquivo, etapa)
+  
+  let img: Blob
+  let textoPDF: string | undefined
+  
+  if (tipo === 'pdf-texto') {
+    // PDF com texto: interpreta diretamente
+    textoPDF = dados as string
+    img = dados as Blob // para fallback de QR (renderizamos a imagem em processarArquivo)
+    if (fontePDF) r.fontes.push(fontePDF)
+  } else if (tipo === 'pdf-imagem') {
+    // PDF escaneado: usa a imagem renderizada
+    img = dados as Blob
+    if (fontePDF) r.fontes.push(fontePDF)
+  } else {
+    // Imagem normal
+    img = dados as Blob
   }
   
-  etapa('Procurando o QR Code da nota…')
-  const qr = await lerQRCode(img).catch(() => null)
-  if (qr) { Object.assign(r, interpretarQR(qr)); r.fontes.push('QR Code') }
+  // Tenta ler QR Code (se for imagem ou PDF renderizado)
+  if (tipo !== 'pdf-texto') {
+    etapa('Procurando o QR Code da nota…')
+    const qr = await lerQRCode(img).catch(() => null)
+    if (qr) { Object.assign(r, interpretarQR(qr)); r.fontes.push('QR Code') }
+  }
 
   if (r.url || r.chave) {
     etapa('Consultando a nota na SEFAZ…')
@@ -454,11 +472,22 @@ export async function analisarNota(img: Blob, etapa: (msg: string, p?: number) =
 
   // Comprovantes bancários / OCR: só se SEFAZ não fechou a nota
   if (!sefazOk) {
-    etapa('Lendo o texto da nota (OCR)…', 0)
+    let texto: string
+    
+    if (textoPDF) {
+      // Já temos o texto do PDF
+      texto = textoPDF
+    } else {
+      // Precisa fazer OCR na imagem
+      etapa('Lendo o texto da nota (OCR)…', 0)
+      texto = await executarOCR(img, (p) => etapa('Lendo o texto da nota (OCR)…', p))
+    }
+    
     try {
-      let texto = await executarOCR(img, (p) => etapa('Lendo o texto da nota (OCR)…', p))
-      r.fontes.push('OCR')
-      if (!qr) {
+      if (!r.fontes.includes('PDF (texto)')) {
+        r.fontes.push('OCR')
+      }
+      if (!r.fontes.includes('QR Code')) {
         const l = interpretarLeitura(texto, opts)
         if (l.comprovante) { Object.assign(r, l); r.fontes = [...new Set([...r.fontes, ...l.fontes])]; return r }
       }

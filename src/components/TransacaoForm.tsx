@@ -135,11 +135,13 @@ export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFe
       const grupo = uuid()
       const vals = dividirParcelas(v!, nParc)
       const agora = Date.now()
+      const fotoTipo: 'image' | 'pdf' | undefined = foto ? (foto.type === 'application/pdf' ? 'pdf' : 'image') : undefined
       const rows: Transacao[] = vals.map((valorParc, i) => ({
         id: uuid(), tipo, valor: valorParc, descricao: descBase, data: addMeses(data, i),
         hora: i === 0 ? (hora || undefined) : undefined,
         categoriaId: catEfetiva!, contaId: contaEfetiva!, observacao: i === 0 ? obsFinal : undefined,
         foto: i === 0 ? foto : undefined, fotoPath: i === 0 ? fotoPath : undefined,
+        fotoTipo: i === 0 ? fotoTipo : undefined,
         nota: i === 0 ? notaFinal : undefined,
         criadoEm: agora + i,
         parcelaGrupoId: grupo, parcelaNumero: i + 1, parcelaTotal: nParc,
@@ -149,12 +151,13 @@ export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFe
       onFechar()
       return
     }
+    const fotoTipo: 'image' | 'pdf' | undefined = foto ? (foto.type === 'application/pdf' ? 'pdf' : 'image') : transacao?.fotoTipo
     const t: Transacao = {
       id: transacao?.id ?? uuid(),
       tipo, valor: Math.abs(v!), descricao: descBase, data, hora: hora || undefined,
       categoriaId: catEfetiva!, contaId: contaEfetiva!,
       observacao: obsFinal,
-      foto, fotoPath, nota: notaFinal,
+      foto, fotoPath, fotoTipo, nota: notaFinal,
       userId: transacao?.userId,
       criadoEm: transacao?.criadoEm ?? Date.now(),
       parcelaGrupoId: transacao?.parcelaGrupoId, parcelaNumero: transacao?.parcelaNumero, parcelaTotal: transacao?.parcelaTotal,
@@ -325,9 +328,18 @@ export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFe
       )}
 
       <div className="flex items-center gap-3 mb-5">
-        {fotoUrl && <a href={fotoUrl} target="_blank" rel="noreferrer"><img src={fotoUrl} className="w-16 h-16 object-cover rounded-xl" alt="Comprovante" /></a>}
-        {editavel && <label className="btn-ghost cursor-pointer text-sm"><Camera size={18} />{temFoto ? 'Trocar foto' : 'Anexar foto'}
-          <input type="file" accept="image/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setFoto(await comprimirImagem(f)); setFotoPath(undefined) } }} /></label>}
+        {fotoUrl && transacao?.fotoTipo === 'pdf' && (
+          <a href={fotoUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-brand-600 hover:underline">
+            📄 Comprovante PDF
+          </a>
+        )}
+        {fotoUrl && transacao?.fotoTipo !== 'pdf' && (
+          <a href={fotoUrl} target="_blank" rel="noreferrer">
+            <img src={fotoUrl} className="w-16 h-16 object-cover rounded-xl" alt="Comprovante" />
+          </a>
+        )}
+        {editavel && <label className="btn-ghost cursor-pointer text-sm"><Camera size={18} />{temFoto ? 'Trocar comprovante' : 'Anexar comprovante'}
+          <input type="file" accept="image/*,application/pdf" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setFoto(f.type === 'application/pdf' ? f : await comprimirImagem(f)); setFotoPath(undefined) } }} /></label>}
         {editavel && temFoto && <button type="button" className="text-sm text-rose-600" onClick={() => { setFoto(undefined); setFotoPath(undefined) }}>Remover</button>}
       </div>
       {modoNuvem && transacao && <p className="text-xs text-slate-500 mb-1">Lançado por <b>{autor?.nome ?? 'ex-membro'}</b>{titularNome && <> · Ticket de <b>{titularNome}</b></>}{!editavel && ' — só quem lançou ou um administrador pode alterar.'}</p>}
