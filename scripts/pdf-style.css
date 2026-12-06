@@ -103,3 +103,35 @@ strong {
   font-weight: bold;
   color: #1f2937;
 }
+
+img {
+  max-width: 100%;
+  height: auto;
+  margin: 12pt 0;
+  page-break-inside: avoid;
+}
+
+/* Imagens mobile - reduzidas para ~45% da largura */
+img[src*="mobile-"] {
+  max-width: 45%;
+  display: block;
+  margin: 12pt auto;
+}
+
+/* Imagens desktop - largura completa */
+img[src*="desktop-"] {
+  max-width: 85%;
+  display: block;
+  margin: 12pt auto;
+}
+
+/* Legendas de imagens */
+p > img + em,
+p > em:has(+ img) {
+  display: block;
+  text-align: center;
+  font-size: 9pt;
+  color: #6b7280;
+  margin-top: 4pt;
+  margin-bottom: 12pt;
+}
