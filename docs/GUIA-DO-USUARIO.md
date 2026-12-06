@@ -1,560 +1,558 @@
 # Guia do Usuário — Minhas Finanças
 
-Bem-vindo ao Minhas Finanças! Este guia explica como usar o app no dia a dia para controlar suas receitas e despesas.
-
-## Sumário
-
-- [Primeira vez no app](#primeira-vez-no-app)
-- [Modo local ou modo família/empresa](#modo-local-ou-modo-familiaempresa)
-- [Início](#início)
-- [Botão + (novo lançamento)](#botão--novo-lançamento)
-  - [Despesa](#despesa)
-  - [Receita](#receita)
-  - [Foto / comprovante](#foto--comprovante)
-  - [Planilha](#planilha)
-- [Lançamentos](#lançamentos)
-- [Orçamento](#orçamento)
-- [Categorias e contas](#categorias-e-contas)
-- [VR - Ticket](#vr---ticket)
-- [Leitura de nota e comprovantes](#leitura-de-nota-e-comprovantes)
-- [Importar planilha](#importar-planilha)
-- [Avisos](#avisos)
-- [Atualização do app](#atualização-do-app)
-- [Modo família ou empresa](#modo-família-ou-empresa)
-  - [Criar ou entrar em um perfil](#criar-ou-entrar-em-um-perfil)
-  - [Convite](#convite)
-  - [Papéis (administrador e membro)](#papéis-administrador-e-membro)
-  - [Trocar de perfil](#trocar-de-perfil)
-  - [Filtrar por pessoa](#filtrar-por-pessoa)
-- [Biometria](#biometria)
-- [Backup](#backup)
-- [Dúvidas frequentes](#dúvidas-frequentes)
+Bem-vindo ao Minhas Finanças! Este guia explica como usar o aplicativo para controlar suas despesas e receitas.
 
 ---
 
-## Primeira vez no app
+## 📱 Sumário
 
-Abra o app no navegador. Você verá duas opções:
+1. [Começando a usar](#começando-a-usar)
+2. [Usando sozinho ou em família](#usando-sozinho-ou-em-família)
+3. [Tela inicial](#tela-inicial)
+4. [Lançar uma despesa](#lançar-uma-despesa)
+5. [Lançar uma receita](#lançar-uma-receita)
+6. [Tirar foto do comprovante](#tirar-foto-do-comprovante)
+7. [Ver seus lançamentos](#ver-seus-lançamentos)
+8. [Controlar o orçamento](#controlar-o-orçamento)
+9. [Criar categorias e contas](#criar-categorias-e-contas)
+10. [Usar Vale-Refeição (VR - Ticket)](#usar-vale-refeição-vr---ticket)
+11. [Importar uma planilha](#importar-uma-planilha)
+12. [Usar em família ou empresa](#usar-em-família-ou-empresa)
+13. [Proteger com biometria](#proteger-com-biometria)
+14. [Fazer backup dos dados](#fazer-backup-dos-dados)
+15. [Ver avisos importantes](#ver-avisos-importantes)
+16. [Atualizar o aplicativo](#atualizar-o-aplicativo)
+17. [Dúvidas frequentes](#dúvidas-frequentes)
 
-**Modo local (sem nuvem):**
-- Clique em **Continuar sem criar conta**.
+---
+
+## Começando a usar
+
+Quando você abre o aplicativo pela primeira vez, precisa escolher como vai usar:
+
+### 1. Usar sozinho (sem fazer cadastro)
+
+1. Clique em **Continuar sem criar conta**.
+2. Pronto! Você já pode começar a usar.
+3. Seus dados ficam salvos só no seu aparelho.
+4. Não precisa de internet (exceto para ler notas fiscais).
+
+### 2. Usar com a família ou empresa (com cadastro)
+
+1. Clique em **Criar conta** ou **Entrar**.
+2. Digite seu e-mail e crie uma senha.
+3. Depois, você vai criar ou entrar em um perfil compartilhado.
+4. Todos que entrarem no mesmo perfil vão ver os mesmos dados.
+
+![Tela de escolha entre modo local e família](screenshots/mobile-escolher-perfil.png)
+*Escolha como você quer usar: sozinho ou com outras pessoas*
+
+---
+
+## Usando sozinho ou em família
+
+### Modo sozinho (sem cadastro)
+
+**Vantagens:**
+- Não precisa criar conta.
+- Não precisa de internet.
+- Mais rápido para começar.
+
+**Importante saber:**
 - Os dados ficam só neste aparelho.
-- Não precisa de login nem internet (exceto para ler notas fiscais).
+- Se você limpar os dados do navegador, perde tudo.
+- Faça backup regularmente! (veja como em [Fazer backup dos dados](#fazer-backup-dos-dados))
 
-**Modo família ou empresa (com nuvem):**
-- Clique em **Criar conta** ou **Entrar**.
-- Informe e-mail e senha.
-- Depois, crie ou entre em um perfil compartilhado.
+### Modo família ou empresa (com cadastro)
 
-Veja mais detalhes em [Modo local ou modo família/empresa](#modo-local-ou-modo-familiaempresa).
+**Vantagens:**
+- Todos veem os mesmos dados.
+- Funciona no celular e no computador.
+- Os dados ficam na nuvem (não perde se trocar de aparelho).
 
----
-
-## Modo local ou modo família/empresa
-
-### Modo local
-
-- **Dados só neste aparelho**: Cada navegador (celular, computador) tem a própria cópia.
-- **Sem login nem conta**: Use direto.
-- **Internet**: Só para ler nota fiscal (consulta SEFAZ, OCR, CNPJ).
-- **Backup**: Vá em **Ajustes → Baixar backup** para gerar um arquivo com tudo (inclui fotos). Para passar os dados para outro aparelho, use **Restaurar backup**.
-- **Atenção**: Limpar os dados do site no navegador apaga tudo. Faça backups!
-
-### Modo família ou empresa
-
-- **Conta própria**: Cada pessoa cria a própria conta (e-mail e senha).
-- **Perfil compartilhado**: Todos entram no mesmo perfil (a "família" ou a empresa). Os dados são os mesmos para todo mundo.
-- **Sincronização**: Funciona offline; as alterações sobem quando a internet volta.
-- **Vários perfis**: Uma pessoa pode ter vários perfis (por exemplo, casa e empresa) e trocar entre eles.
-- **Papéis**: Administrador (vê e edita tudo) e Membro (vê tudo, mas só edita os próprios lançamentos).
-
-Veja mais em [Modo família ou empresa](#modo-família-ou-empresa).
+**Importante saber:**
+- Cada pessoa precisa criar sua própria conta.
+- Depois, todas entram no mesmo perfil (a "família" ou a empresa).
+- Funciona sem internet e sincroniza quando a conexão voltar.
 
 ---
 
-## Início
+## Tela inicial
 
-A tela **Início** mostra um resumo das suas finanças:
+A tela inicial mostra um resumo completo das suas finanças:
 
-- **Saldo total**: Receitas menos despesas de todo o período (fica fixo no topo, acima do seletor de mês).
-- **Saldo do mês**: Receitas menos despesas do mês selecionado.
-- **Receitas e despesas**: Total de cada tipo no mês.
-- **Gráfico de gastos por categoria**: Quanto você gastou em cada categoria.
-- **Evolução dos últimos 6 meses**: Como as finanças estão mudando ao longo do tempo.
-- **Alertas de orçamento**: Se uma categoria chegou a 80% ou estourou o limite.
-- **Últimos lançamentos**: Lista das receitas e despesas mais recentes.
+![Tela inicial do aplicativo](screenshots/mobile-dashboard.png)
+*Tela inicial com resumo das finanças do mês*
 
-**Ver ou esconder valores:**
-Clique no **olho** no card de saldo total para mostrar ou esconder todos os valores da tela. Ao abrir o app ou trocar de perfil, os valores voltam a ficar escondidos.
+**O que você vê:**
 
-**Trocar de mês:**
-Use o seletor no topo para escolher o mês.
+1. **Saldo total**: Quanto você tem (tudo que entrou menos tudo que saiu).
+2. **Saldo do mês**: Quanto entrou e saiu neste mês.
+3. **Gráfico**: Quanto você gastou em cada categoria.
+4. **Evolução**: Como suas finanças mudaram nos últimos meses.
+5. **Alertas**: Avisos se você estourou o orçamento.
+6. **Últimos lançamentos**: Lista das últimas despesas e receitas.
 
-**Modo família/empresa com várias pessoas:**
-Aparece o filtro **Todos / por pessoa** e o card **"Quem gastou no mês"**, com o total de cada membro. Clique no nome para filtrar.
+**Dicas:**
 
-**VR - Ticket:**
-Se houver contas VR - Ticket, aparece o card **Saldo VR - Ticket** com o saldo de cada titular.
+- Clique no **olho** para esconder ou mostrar os valores.
+- Use o seletor de mês no topo para ver outros meses.
+- Se estiver usando em família, você verá quem gastou mais no mês.
 
 ---
 
-## Botão + (novo lançamento)
+## Lançar uma despesa
 
-No celular, o botão **+** fica flutuando no canto inferior direito. No computador, chama-se **Novo lançamento** e fica no topo.
+Despesa é quando você gasta dinheiro (supermercado, conta de luz, etc.).
 
-Clique nele para abrir o menu com quatro opções:
+### Como fazer:
 
-### Despesa
+1. Clique no botão **+** (fica no canto inferior direito no celular).
+2. Escolha **Despesa**.
+3. Preencha os dados:
+   - **O que você comprou**: Ex.: "Supermercado", "Gasolina".
+   - **Quanto custou**: Ex.: `50,00`.
+   - **Quando foi**: Escolha a data (padrão é hoje).
+   - **Categoria**: Ex.: Mercado, Transporte, Alimentação.
+   - **Como pagou**: Dinheiro, cartão, Pix, etc.
+4. Se quiser, adicione:
+   - **Parcelas**: Se pagou parcelado (2x, 3x, etc.).
+   - **Observação**: Algum detalhe importante.
+   - **Foto**: Tire foto do comprovante.
+5. Clique em **Salvar**.
 
-Registra um gasto.
+![Menu de novo lançamento](screenshots/mobile-novo-lancamento.png)
+*Menu com as opções de lançamento*
 
-Preencha:
-- **Descrição**: O que você comprou ou pagou (ex. "Supermercado Exemplo").
-- **Valor**: Quanto gastou (use vírgula para centavos: `12,50`).
-- **Data**: Quando foi o gasto (padrão: hoje).
-- **Categoria**: Escolha uma categoria (ex. Mercado, Alimentação, Transporte).
-- **Pago com**: Conta, cartão ou forma de pagamento usada.
-- **Parcelas** (opcional): Divida o valor em 2 a 48 parcelas mensais (ex. compra no cartão parcelada).
-- **Observação** (opcional): Notas ou detalhes extras.
-- **Foto** (opcional): Anexe uma foto do comprovante.
-
-Toque em **Salvar**.
-
-**Ler nota ou comprovante:**
-Se tiver uma foto da nota fiscal ou do comprovante, clique em **Ler nota ou comprovante** (dentro do formulário) para o app preencher os campos automaticamente. Veja mais em [Leitura de nota e comprovantes](#leitura-de-nota-e-comprovantes).
-
-### Receita
-
-Registra um ganho.
-
-Preencha:
-- **Descrição**: De onde veio o dinheiro (ex. "Salário", "Freelance", "VR - Crédito").
-- **Valor**: Quanto recebeu.
-- **Data**: Quando foi o recebimento (padrão: hoje).
-- **Categoria**: Escolha uma categoria de receita (ex. Salário, Freelance, VR - Ticket).
-- **Recebido em**: Conta onde o dinheiro entrou.
-- **Observação** (opcional): Notas ou detalhes extras.
-- **Foto** (opcional): Anexe uma foto do comprovante.
-
-Toque em **Salvar**.
-
-**Ler nota ou comprovante:**
-Também funciona em receita. O tipo permanece receita (não vira despesa). Veja mais em [Leitura de nota e comprovantes](#leitura-de-nota-e-comprovantes).
-
-### Foto / comprovante
-
-Tire uma foto, escolha uma imagem da galeria ou **selecione um arquivo PDF** para o app ler e preencher os dados automaticamente.
-
-Funciona com:
-- **Nota fiscal eletrônica (NFC-e)**: QR Code da nota (imagem ou PDF).
-- **Comprovantes de apps de banco**: Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank (Pix enviado ou recebido, TED, boleto, compra no cartão).
-- **Google Wallet / Google Pay**: Print de transação.
-- **Via da maquininha**: Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay, Sicredi.
-- **Pix Cobrança**: Comprovante do Pix (valor pago, recebedor).
-- **Arquivos PDF**: Extrai texto automaticamente de PDFs digitais ou processa PDFs escaneados via OCR.
-
-O app mostra uma tela de **revisão** onde você pode conferir e ajustar os dados antes de salvar. Nada é lançado automaticamente.
-
-Veja mais em [Leitura de nota e comprovantes](#leitura-de-nota-e-comprovantes).
-
-### Planilha
-
-Importe vários lançamentos de uma vez, a partir de um arquivo CSV ou Excel (`.xlsx`).
-
-Veja mais em [Importar planilha](#importar-planilha).
+**Dica:** Se você tiver a foto da nota ou do comprovante, o aplicativo pode ler e preencher tudo sozinho! Veja como em [Tirar foto do comprovante](#tirar-foto-do-comprovante).
 
 ---
 
-## Lançamentos
+## Lançar uma receita
 
-A aba **Lançamentos** mostra a lista de todas as receitas e despesas.
+Receita é quando você recebe dinheiro (salário, freela, venda, etc.).
 
-**Ver detalhes:**
-Clique em um lançamento para abrir os detalhes e fazer mudanças.
+### Como fazer:
 
-**Editar:**
-Dentro do lançamento, altere os campos e toque em **Salvar**.
+1. Clique no botão **+**.
+2. Escolha **Receita**.
+3. Preencha os dados:
+   - **De onde veio**: Ex.: "Salário", "Freelance".
+   - **Quanto recebeu**: Ex.: `3000,00`.
+   - **Quando foi**: Escolha a data.
+   - **Categoria**: Ex.: Salário, Freelance.
+   - **Onde entrou**: Em qual conta você recebeu.
+4. Se quiser, adicione observação ou foto.
+5. Clique em **Salvar**.
 
-**Apagar:**
-Na edição, role até o final e toque em **Excluir**.
-
-**Filtros:**
-- **Mês**: Escolha o mês.
-- **Categoria**: Veja só os lançamentos de uma categoria específica.
-- **Tipo**: Despesas, receitas ou ambos.
-- **Pessoa** (modo família/empresa): Filtre por quem lançou (ou, no VR - Ticket, por quem lançou e de quem é o ticket).
-
-**Busca:**
-Digite no campo de busca para encontrar lançamentos por descrição.
-
-**Foto do comprovante:**
-Se o lançamento tiver uma foto anexada, ela aparece na tela de detalhes. Clique para ampliar.
-
-**Parcelas:**
-Lançamentos parcelados mostram "1/3", "2/3" etc. Cada parcela é um lançamento separado; apagar uma não apaga as outras.
+![Formulário de receita](screenshots/mobile-formulario-receita.png)
+*Tela para lançar uma receita*
 
 ---
 
-## Orçamento
+## Tirar foto do comprovante
 
-A aba **Orçamento** mostra quanto você planejou gastar em cada categoria no mês e quanto já gastou.
+O aplicativo consegue ler notas fiscais e comprovantes automaticamente! Ele preenche tudo sozinho: valor, data, local, forma de pagamento.
 
-**Ver o orçamento:**
-- **Barra de progresso**: Mostra o quanto do orçamento já foi usado.
-- **Verde**: Abaixo de 80%.
-- **Amarelo**: Entre 80% e 100%.
-- **Vermelho**: Estourou o limite.
+### Como fazer:
 
-**Alerta:**
-Quando uma categoria chega a 80% ou estoura, aparece um aviso na aba **Avisos** e na tela de **Início**.
+1. Clique no botão **+**.
+2. Escolha **Foto / comprovante**.
+3. Tire uma foto ou escolha uma imagem da galeria.
+4. Você também pode escolher um arquivo **PDF**.
+5. O aplicativo vai ler a imagem ou o PDF.
+6. Aparece uma tela para você conferir os dados.
+7. Se estiver tudo certo, clique em **Salvar**.
 
-**Editar o orçamento (apenas administradores):**
-No modo família/empresa, só o administrador pode alterar os limites. No modo local, qualquer um pode.
+![Leitor de nota fiscal](screenshots/mobile-leitor-nota.png)
+*O aplicativo lê automaticamente os dados da nota*
+
+**O que o aplicativo consegue ler:**
+
+- Nota fiscal eletrônica (QR Code).
+- Comprovantes de banco (Nubank, Itaú, Bradesco, BB, Caixa, etc.).
+- Pix (enviado ou recebido).
+- Comprovantes de maquininha (Stone, Cielo, Rede, etc.).
+- Google Wallet / Google Pay.
+- Arquivos PDF (tanto digitais quanto escaneados).
+
+**Importante:**
+- O aplicativo mostra os dados para você conferir antes de salvar.
+- Nada é salvo automaticamente.
+- Se a foto estiver escura ou tremida, pode não funcionar direito.
+
+---
+
+## Ver seus lançamentos
+
+Aqui você vê todas as suas despesas e receitas.
+
+### Como acessar:
+
+1. Clique na aba **Lançamentos** (segunda do menu inferior).
+2. Você verá a lista completa.
+
+![Lista de lançamentos](screenshots/mobile-lancamentos.png)
+*Todos os seus lançamentos organizados*
+
+**O que você pode fazer:**
+
+- **Ver detalhes**: Clique em um lançamento.
+- **Editar**: Abra o lançamento e mude o que quiser, depois clique em **Salvar**.
+- **Apagar**: Abra o lançamento, role até o final e clique em **Excluir**.
+- **Buscar**: Digite no campo de busca para encontrar um lançamento.
+- **Filtrar**: 
+  - Por mês.
+  - Por categoria.
+  - Por tipo (despesa ou receita).
+  - Por pessoa (se estiver usando em família).
+
+**Dica:** Se você lançou parcelado, cada parcela aparece separada (1/3, 2/3, 3/3).
+
+---
+
+## Controlar o orçamento
+
+O orçamento ajuda você a não gastar demais. Você define um limite para cada categoria e o aplicativo avisa quando estiver perto de estourar.
+
+### Como acessar:
+
+1. Clique na aba **Orçamento** (terceira do menu inferior).
+2. Você verá quanto já gastou em cada categoria.
+
+![Tela de orçamento](screenshots/mobile-orcamento.png)
+*Acompanhe se está dentro do orçamento*
+
+**Como funciona:**
+
+- **Verde**: Você ainda tem margem (menos de 80% usado).
+- **Amarelo**: Atenção! Você já usou entre 80% e 100%.
+- **Vermelho**: Você estourou o limite.
+
+### Definir um limite:
 
 1. Clique na categoria.
-2. Digite o novo limite mensal.
-3. Toque em **Salvar**.
+2. Digite o valor máximo do mês.
+3. Clique em **Salvar**.
+
+**Importante:** Se estiver usando em família, só o administrador pode mudar os limites.
 
 ---
 
-## Categorias e contas
+## Criar categorias e contas
 
-Acesse **Ajustes → Categorias e contas** para criar, editar ou apagar categorias, contas e formas de pagamento.
+Você pode criar suas próprias categorias e contas de pagamento.
 
-### Categorias
+### Como acessar:
 
-- **Ícone (emoji)**: Escolha um emoji para a categoria.
-- **Cor**: Escolha uma cor para facilitar a identificação.
-- **Nome**: Dê um nome descritivo (ex. "Mercado", "Transporte", "Lazer").
-- **Tipo**: Despesa ou receita.
+1. Clique na aba **Ajustes** (última do menu inferior).
+2. Clique em **Categorias e contas**.
 
-**Apenas administradores** podem criar, editar ou apagar categorias no modo família/empresa.
+![Tela de ajustes](screenshots/mobile-ajustes.png)
+*Ajustes do aplicativo*
 
-### Contas e formas de pagamento
+### Criar uma categoria:
 
-- **Conta corrente**
-- **Cartão de crédito**
-- **Dinheiro**
-- **Pix**
-- **VR - Ticket** (veja [VR - Ticket](#vr---ticket))
+1. Clique em **Nova categoria**.
+2. Escolha:
+   - **Emoji**: Um ícone para a categoria.
+   - **Nome**: Ex.: "Farmácia", "Pet", "Academia".
+   - **Cor**: Para identificar melhor.
+   - **Tipo**: Despesa ou receita.
+3. Clique em **Salvar**.
 
-**Apenas administradores** podem criar, editar ou apagar contas no modo família/empresa.
+### Criar uma conta:
+
+1. Clique em **Nova conta**.
+2. Escolha o tipo:
+   - Conta corrente.
+   - Cartão de crédito.
+   - Dinheiro.
+   - Pix.
+   - VR - Ticket (veja a próxima seção).
+3. Dê um nome (ex.: "Nubank", "Dinheiro").
+4. Clique em **Salvar**.
+
+**Importante:** Se estiver usando em família, só o administrador pode criar, editar ou apagar categorias e contas.
 
 ---
 
-## VR - Ticket
+## Usar Vale-Refeição (VR - Ticket)
 
-O **VR - Ticket** (Vale-Refeição, Vale-Alimentação, Ticket, etc.) funciona de forma especial:
+O Vale-Refeição (VR - Ticket) funciona de um jeito especial no aplicativo.
 
-- É uma **categoria de receita** (o crédito que entra no ticket) e uma **forma de pagamento** (o gasto que sai do saldo).
-- Cada ticket tem um **titular** (quem é o dono do saldo).
-- **Qualquer integrante** do perfil pode lançar receita ou despesa em qualquer ticket, inclusive no de outra pessoa.
-- O titular só identifica de quem é o saldo; não restringe quem pode usar.
+### Como funciona:
 
-**Criar uma conta VR - Ticket (apenas administradores):**
+- É uma **categoria de receita** (quando você recebe o crédito do VR).
+- É também uma **forma de pagamento** (quando você usa o VR para pagar).
+- Cada VR tem um **dono** (titular).
+- Qualquer pessoa da família pode usar qualquer VR, mas o saldo é separado por dono.
+
+### Criar um VR - Ticket (só administrador):
 
 1. Vá em **Ajustes → Contas e formas de pagamento**.
 2. Clique em **Nova**.
-3. Escolha o tipo **VR - Ticket**.
-4. Indique **de quem é o ticket** (escolha o titular).
-5. Dê um nome (ex. "VR - Maria", "Ticket - João").
-6. Toque em **Salvar**.
+3. Escolha **VR - Ticket**.
+4. Escolha **de quem é** (o titular).
+5. Dê um nome (ex.: "VR - Maria", "Ticket - João").
+6. Clique em **Salvar**.
 
-**Lançar crédito no VR:**
+### Lançar crédito no VR:
 
-1. Clique no botão **+** e escolha **Receita**.
-2. Descrição: "VR - Crédito" (ou o que quiser).
+1. Clique no **+** e escolha **Receita**.
+2. Descrição: "VR - Crédito".
 3. Valor: Quanto entrou.
-4. Categoria: **VR - Ticket** (o app sugere automaticamente).
-5. Recebido em: Escolha a conta VR correspondente.
-6. Toque em **Salvar**.
+4. Categoria: **VR - Ticket**.
+5. Recebido em: Escolha a conta VR.
+6. Clique em **Salvar**.
 
-**Gastar o VR:**
+### Gastar o VR:
 
-1. Clique no botão **+** e escolha **Despesa**.
+1. Clique no **+** e escolha **Despesa**.
 2. Descrição: "Almoço", "Supermercado", etc.
 3. Valor: Quanto gastou.
-4. Categoria: Escolha a categoria da despesa (ex. Alimentação, Mercado).
-5. Pago com: Escolha a conta VR correspondente.
-6. Toque em **Salvar**.
+4. Categoria: Alimentação, Mercado, etc.
+5. Pago com: Escolha a conta VR.
+6. Clique em **Salvar**.
 
-**Saldo no Início:**
-
-O card **Saldo VR - Ticket** mostra o saldo de cada titular (receitas menos despesas daquela conta).
-
-**Filtro por pessoa:**
-
-No lançamento, a lista mostra **quem lançou** e **de quem é o ticket**. O filtro por pessoa inclui o que a pessoa lançou e o que mexeu no ticket dela.
+**Na tela inicial:** Você verá o card "Saldo VR - Ticket" mostrando quanto cada pessoa tem.
 
 ---
 
-## Leitura de nota e comprovantes
+## Importar uma planilha
 
-O app lê notas fiscais e comprovantes automaticamente, preenchendo os campos do lançamento para você. **Aceita imagens e arquivos PDF**.
+Você pode importar vários lançamentos de uma vez, usando um arquivo Excel ou CSV.
 
-**Como funciona:**
+### Como fazer:
 
-1. Clique no botão **+** e escolha **Foto / comprovante** (ou, dentro do formulário de despesa/receita, clique em **Ler nota ou comprovante**).
-2. Tire uma foto, escolha uma imagem da galeria ou **selecione um arquivo PDF**.
-3. O app tenta ler:
-   - **QR Code da NFC-e**: Consulta a página pública da SEFAZ para pegar valor, data, estabelecimento, CNPJ e forma de pagamento.
-   - **OCR no aparelho**: Se a SEFAZ falhar (ou não houver QR), usa o Tesseract para ler o texto da imagem.
-   - **CNPJ**: Consulta a BrasilAPI para pegar o nome do estabelecimento e o CNAE.
-4. **Tela de revisão**: Você vê todos os dados lidos e pode ajustar antes de salvar. Nada é lançado automaticamente.
+1. Clique no **+**.
+2. Escolha **Planilha**.
+3. Escolha o arquivo (`.xlsx` ou `.csv`).
+4. **Mapeamento**: Indique qual coluna tem a data, descrição, valor, etc.
+5. Escolha o tipo: Tudo despesa, tudo receita, ou deixar o aplicativo decidir pelo sinal (negativo = despesa).
+6. Confira a prévia: O aplicativo mostra o que vai importar.
+7. Ajuste se necessário.
+8. Clique em **Importar**.
 
-**O que o app reconhece:**
+![Mapeamento de colunas](screenshots/mobile-importar-planilha-colunas.png)
+*Indique qual coluna tem cada informação*
 
-- **Nota fiscal eletrônica (NFC-e)**: QR Code da nota (SP tem parser específico; outras UFs dependem de OCR). Aceita imagens e PDFs.
-- **Arquivos PDF**: 
-  - PDFs digitais (com texto): extração automática usando pdf.js.
-  - PDFs escaneados (sem texto): renderiza a primeira página como imagem e processa via OCR.
-- **Google Wallet / Google Pay**: Print de transação do Google (data, valor, estabelecimento).
-- **Apps de banco**: Nubank, Itaú, Bradesco, Banco do Brasil, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank:
-  - Pix enviado ou recebido
-  - TED/transferência (recebida entra como receita)
-  - Boleto/pagamento de conta
-  - Compra no cartão
-- **Via da maquininha**: Stone, Cielo, Rede, Getnet, PagBank/Moderninha, Mercado Pago Point, SumUp, InfinitePay, Ton, SafraPay, Sicredi:
-  - Via do cliente (despesa)
-  - Via do estabelecimento (receita)
-  - Lê valor, data, parcelas, bandeira e final do cartão
-- **Pix Cobrança**: Comprovante do Pix (valor pago, recebedor).
-- **Recarga e débito**.
+![Revisão antes de importar](screenshots/mobile-importar-planilha-revisao.png)
+*Confira tudo antes de importar*
 
-**Prints em modo escuro:**
-Capturas de tela com tema escuro (texto claro em fundo escuro) são invertidas automaticamente antes do OCR.
-
-**Sugestão de forma de pagamento:**
-O app sugere Pix, cartão ou dinheiro, dependendo do que foi lido.
-
-**Trocar tipo (Receita ↔ Despesa):**
-Na tela de revisão, você pode trocar o tipo antes de salvar. As categorias e o rótulo da conta (**Recebido em** / **Pago com**) se ajustam automaticamente.
-
-**Parcelas:**
-Se o comprovante indicar parcelas (ex. "3x"), você pode marcar como parcelado na revisão. Cada parcela vira um lançamento separado.
-
-**Limitações:**
-- O OCR não é perfeito. Foto tremida, torta ou escura pode sair com erro. Por isso sempre há a tela de revisão.
-- O QR "online" da NFC-e não embute total e data no próprio código; o app usa o link para buscar a página pública.
-- A consulta de CNPJ depende da BrasilAPI e de internet.
+**Importante:**
+- Lançamentos que já existem (mesma data, descrição e valor) vêm desmarcados.
+- Você pode marcar ou desmarcar o que quiser importar.
 
 ---
 
-## Importar planilha
+## Usar em família ou empresa
 
-Importe vários lançamentos de uma vez, a partir de um arquivo CSV ou Excel (`.xlsx`).
+Com o modo família/empresa, várias pessoas usam o mesmo conjunto de dados.
 
-**Como funciona:**
+### Criar um perfil (primeira vez):
 
-1. Clique no botão **+** e escolha **Planilha**.
-2. Escolha o arquivo CSV ou Excel.
-3. **Mapeamento de colunas**: Indique qual coluna tem a data, descrição, valor e categoria (opcional).
-4. **Tipo de lançamento**: Escolha se todos são despesas, todas receitas, ou se o sinal do valor define (negativo = despesa, positivo = receita).
-5. **Conferência**: O app mostra uma prévia dos lançamentos. Linhas que parecem repetidas (mesma data, descrição e valor de um lançamento já existente) vêm desmarcadas.
-6. Ajuste o tipo e a categoria de cada linha, se necessário.
-7. Toque em **Importar**.
-
-**Formatos aceitos:**
-- **Valor**: `1.234,56`, `-50,00`, `(12,30)`.
-- **Data**: `dd/mm/aaaa` (ex. `05/12/2026`) ou datas do Excel (número de dias desde 1900).
-
-**Arquivos de exemplo:**
-Há arquivos de exemplo na pasta [`exemplos/`](../exemplos) do repositório (dados fictícios).
-
----
-
-## Avisos
-
-A aba **Avisos** (ícone de sino, com contador de não lidos) mostra avisos importantes:
-
-- **Atualização disponível**: Quando sai uma versão nova do app, com um botão para **Atualizar agora** (veja abaixo).
-- **Orçamento**: Categoria chegou a 80% ou estourou o limite.
-- **Parcelas**: Parcelas vencendo nos próximos 7 dias.
-- **Mês sem lançamentos**: O mês ainda não tem lançamentos (se já houve em meses anteriores).
-
-Avisos lidos ficam com cor mais clara. O contador mostra quantos avisos novos você tem.
-
----
-
-## Atualização do app
-
-Quando uma nova versão é publicada, aparece um aviso na aba **Avisos** com o número da versão e um resumo do que mudou.
-
-**Como atualizar:**
-
-1. Vá na aba **Avisos**.
-2. Toque em **Atualizar agora**.
-3. O app limpa o cache, instala a versão nova e reinicia.
-4. Seu login e dados **não são apagados**.
-
-Depois de atualizar, o aviso some automaticamente e só volta quando houver uma versão ainda mais nova.
-
-**Atualização automática:**
-O app verifica se há uma nova versão ao abrir, ao voltar o foco/visibilidade e a cada 5 minutos. Se houver, pede para você atualizar (não atualiza sozinho).
-
----
-
-## Modo família ou empresa
-
-Com o modo família/empresa, cada pessoa cria a própria conta e entra em um perfil compartilhado. Os dados são os mesmos para todo mundo.
-
-### Criar ou entrar em um perfil
-
-**Criar um perfil:**
-
-1. Depois de criar a conta e fazer login, clique em **Criar perfil**.
+1. Depois de criar sua conta e fazer login, clique em **Criar perfil**.
 2. Escolha o tipo:
-   - **Pessoal / família**: Categorias e contas para uso doméstico.
-   - **Empresa**: Categorias e contas para negócio (Fornecedores, Impostos, Pró-labore, etc.). O CNPJ é opcional.
+   - **Pessoal / família**: Para casa.
+   - **Empresa**: Para negócio (pode informar o CNPJ).
 3. Dê um nome para o perfil.
-4. Se for empresa e informar o CNPJ, o app consulta a BrasilAPI para preencher a razão social.
-5. Toque em **Criar**.
+4. Clique em **Criar**.
+5. Você será o **administrador**.
 
-Você será o **administrador** do perfil.
+![Escolher ou criar perfil](screenshots/desktop-escolher-perfil.png)
+*Crie um novo perfil ou entre em um existente*
 
-**Entrar em um perfil:**
+![Criar perfil de empresa](screenshots/desktop-criar-perfil-empresa.png)
+*Configure o perfil da empresa*
 
-1. Peça o **código de convite** (8 caracteres) ou o **link de convite** para o administrador.
-2. No app, clique em **Entrar com código** e digite o código (ou abra o link).
-3. Você entra como **membro** do perfil.
-
-### Convite
-
-**Gerar um código de convite (apenas administradores):**
+### Convidar outras pessoas (só administrador):
 
 1. Vá em **Ajustes → Família**.
 2. Veja o **código de convite** (8 caracteres).
-3. Copie o código ou clique em **Enviar link** (no celular, abre o compartilhamento do sistema: WhatsApp, e-mail, etc.).
+3. Copie o código ou clique em **Enviar link**.
+4. Compartilhe por WhatsApp, e-mail, etc.
+5. A pessoa que receber deve:
+   - Criar a própria conta (ou fazer login).
+   - Clicar em **Entrar com código**.
+   - Digitar o código (ou abrir o link).
 
-**Gerar um novo código:**
-Se o código vazar, clique em **Gerar novo código**. O código anterior deixa de valer.
+![Gerenciar família](screenshots/desktop-ajustes-familia.png)
+*Convide pessoas e gerencie o perfil*
 
-### Papéis (administrador e membro)
+### Papéis: Administrador e Membro
 
 **Administrador:**
-- Vê e edita tudo do perfil (incluindo lançamentos das outras pessoas).
-- Edita categorias, contas e orçamento.
-- Gera novo código de convite.
-- Promove, rebaixa e remove pessoas.
-- Renomeia o perfil.
+- Vê e edita tudo.
+- Pode mudar lançamentos de qualquer pessoa.
+- Cria e edita categorias, contas e orçamento.
+- Convida e remove pessoas.
 
 **Membro:**
-- Vê tudo do perfil e cria lançamentos.
-- Só altera ou apaga **os próprios** lançamentos.
-- Se tentar criar categoria/conta/orçamento, o servidor recusa e o app desfaz a alteração local.
+- Vê tudo.
+- Cria lançamentos.
+- Só edita os próprios lançamentos.
+- Não pode criar categorias, contas ou mudar o orçamento.
 
-**Promover ou rebaixar:**
+### Trocar de perfil:
 
-1. Vá em **Ajustes → Família** (apenas administradores).
-2. Clique em **Gerenciar membros**.
-3. Escolha a pessoa e clique em **Tornar administrador** ou **Tirar administrador**.
-4. Sempre precisa ter pelo menos um administrador.
-
-**Remover um membro:**
-
-1. Vá em **Ajustes → Família** (apenas administradores).
-2. Clique em **Gerenciar membros**.
-3. Escolha a pessoa e clique em **Remover**.
-
-### Trocar de perfil
-
-Uma pessoa pode participar de **vários perfis** (por exemplo, casa e empresa) e trocar entre eles.
+Se você participa de mais de um perfil (ex.: casa e trabalho):
 
 1. Vá em **Ajustes → Perfis**.
 2. Clique em **Trocar de perfil**.
-3. Escolha o perfil que quer usar.
+3. Escolha qual perfil quer usar.
 
-Os dados de um perfil não se misturam com os de outro.
+### Filtrar por pessoa:
 
-### Filtrar por pessoa
+Na tela inicial e nos lançamentos, você pode ver quem gastou ou lançou cada coisa:
 
-Com duas ou mais pessoas no perfil, a tela **Início** e **Lançamentos** mostram o filtro **Todos / por pessoa**.
+1. Use o filtro **Todos / por pessoa**.
+2. Clique no nome da pessoa para ver só os lançamentos dela.
 
-No **Início**, o card **"Quem gastou no mês"** mostra o total de cada membro. Clique no nome para filtrar.
-
-**VR - Ticket:**
-O filtro por pessoa inclui o que a pessoa lançou e o que mexeu no ticket dela.
+![Tela inicial de família](screenshots/mobile-inicio-familia.png)
+*Veja quem gastou mais no mês*
 
 ---
 
-## Biometria
+## Proteger com biometria
 
-Você pode trancar o app com biometria (digital ou rosto) neste aparelho.
+Você pode trancar o aplicativo com sua digital ou rosto.
 
-**Como ativar:**
+### Como ativar:
 
 1. Vá em **Ajustes → Segurança**.
 2. Clique em **Entrar com biometria**.
-3. Confirme a biometria no aparelho.
-4. Pronto! Da próxima vez que abrir o app (ou voltar depois de 2 minutos), você precisará desbloquear com a biometria.
+3. Confirme com sua digital ou rosto.
+4. Pronto! Da próxima vez que abrir o aplicativo, vai pedir a biometria.
 
-**Como funciona:**
-- A biometria é **por aparelho** e precisa de HTTPS (ou `localhost`).
-- Não substitui a conta no Supabase e não acompanha a pessoa em outro dispositivo.
-- A sessão do Supabase continua no aparelho; a biometria só libera a tela.
-- Se a biometria passar mas a sessão no servidor tiver expirado, o app pede a senha uma vez; depois a biometria volta a valer.
-- Se a biometria **não** estiver ligada, ao abrir o app (ou voltar depois de 2 minutos) a sessão neste aparelho é encerrada e é preciso entrar de novo com e-mail e senha.
-
-**Desativar:**
-Vá em **Ajustes → Segurança** e desligue **Entrar com biometria**.
+**Importante saber:**
+- A biometria é **por aparelho**.
+- Se você usa o aplicativo em outro celular, precisa ativar lá também.
+- Se você desativar a biometria, vai precisar fazer login novamente ao abrir o aplicativo.
 
 ---
 
-## Backup
+## Fazer backup dos dados
 
-No modo local, os dados ficam só no navegador. Use o backup para não perder nada.
+**Importante:** Se você usa o modo sozinho (sem cadastro), seus dados ficam só no seu aparelho. Faça backup regularmente!
 
-**Baixar backup:**
+### Baixar backup:
 
 1. Vá em **Ajustes → Backup**.
 2. Clique em **Baixar backup**.
-3. O app gera um arquivo JSON com tudo (lançamentos, categorias, contas, orçamento e fotos em base64).
+3. O aplicativo gera um arquivo com tudo (lançamentos, categorias, fotos).
+4. Salve o arquivo em um lugar seguro.
 
-**Restaurar backup:**
+### Restaurar backup:
 
 1. Vá em **Ajustes → Backup**.
 2. Clique em **Restaurar backup**.
-3. Escolha o arquivo JSON.
-4. O app carrega os dados. Lançamentos que parecem repetidos (mesma data, descrição e valor) vêm desmarcados.
-5. Confirme para importar.
+3. Escolha o arquivo.
+4. Confira a prévia (lançamentos repetidos vêm desmarcados).
+5. Clique em **Importar**.
 
-**Modo família/empresa:**
-- Restaurar como **membro** pode recusar itens que só o administrador cria (categorias e contas).
-- Faça login como administrador para restaurar backups completos.
+**Dica:** Se você usa em família, restaurar como membro pode não funcionar para categorias e contas (só o administrador consegue criá-las).
+
+---
+
+## Ver avisos importantes
+
+O aplicativo avisa você sobre coisas importantes.
+
+### Como acessar:
+
+1. Clique na aba **Avisos** (ícone de sino).
+2. Se tiver avisos novos, o ícone mostra um número.
+
+![Avisos](screenshots/desktop-avisos.png)
+*Avisos importantes do aplicativo*
+
+**O que você pode ver:**
+
+- **Atualização disponível**: Quando sai uma versão nova.
+- **Orçamento estourado**: Quando você passou do limite.
+- **Parcelas vencendo**: Avisos de parcelas que vão vencer.
+- **Mês sem lançamentos**: Se você não lançou nada este mês.
+
+---
+
+## Atualizar o aplicativo
+
+Quando sai uma versão nova, aparece um aviso.
+
+### Como atualizar:
+
+1. Vá na aba **Avisos**.
+2. Você verá o aviso **Atualização disponível**.
+3. Clique em **Atualizar agora**.
+4. O aplicativo reinicia com a versão nova.
+5. Seus dados **não são apagados**.
+
+![Aviso de atualização](screenshots/mobile-avisos-atualizacao.png)
+*Atualização disponível*
+
+**Importante:**
+- O aplicativo verifica atualizações automaticamente.
+- Ele não atualiza sozinho, você precisa clicar em **Atualizar agora**.
 
 ---
 
 ## Dúvidas frequentes
 
-**O app funciona sem internet?**
-No modo local, sim, exceto para ler nota fiscal (consulta SEFAZ, OCR de fallback e BrasilAPI para CNPJ). No modo família/empresa, funciona offline; as alterações sobem quando a conexão volta.
+### O aplicativo funciona sem internet?
 
-**Posso usar o mesmo conjunto de dados no celular e no computador?**
-No modo local, não, a menos que você passe o backup entre os aparelhos. No modo família/empresa, sim: faça login e os dados sincronizam automaticamente.
+**Modo sozinho:** Sim, exceto para ler notas fiscais (precisa consultar a internet).
 
-**Posso participar de mais de uma família ou empresa?**
-Sim. Uma pessoa pode ter vários perfis (casa, empresa, etc.) e trocar entre eles.
+**Modo família:** Funciona offline. As alterações sobem quando a internet voltar.
 
-**Posso editar os lançamentos de outra pessoa?**
-No modo família/empresa, só se você for **administrador**. Membros só editam os próprios lançamentos.
+### Posso usar no celular e no computador?
 
-**Como faço para convidar alguém?**
-Vá em **Ajustes → Família** (apenas administradores), copie o código de convite (8 caracteres) ou clique em **Enviar link**, e compartilhe por WhatsApp, e-mail, etc.
+**Modo sozinho:** Não. Cada aparelho tem seus próprios dados (a menos que você passe o backup).
 
-**A biometria sincroniza entre aparelhos?**
-Não. A biometria é **por aparelho**. Cada celular ou computador precisa ser configurado separadamente.
+**Modo família:** Sim! Faça login e os dados sincronizam automaticamente.
 
-**Posso apagar uma parcela sem apagar as outras?**
-Sim. Cada parcela é um lançamento separado. Apagar uma não apaga as outras.
+### Posso participar de mais de uma família?
 
-**Por que o OCR não leu o valor certo?**
-O OCR não é perfeito. Foto tremida, torta ou escura pode sair com erro. Por isso sempre há a tela de revisão para você conferir e ajustar.
+Sim! Uma pessoa pode ter vários perfis (casa, trabalho, etc.) e trocar entre eles.
 
-**O que é "via do cliente" e "via do estabelecimento" da maquininha?**
-- **Via do cliente**: O comprovante que você recebe ao comprar (despesa).
-- **Via do estabelecimento**: O comprovante que o lojista recebe ao vender (receita).
+### Como convido alguém?
 
-O app reconhece sozinho qual é qual.
+1. Vá em **Ajustes → Família** (você precisa ser administrador).
+2. Copie o código de convite (8 caracteres).
+3. Compartilhe por WhatsApp, e-mail, etc.
+
+### A biometria funciona em todos os aparelhos?
+
+Não. A biometria é **por aparelho**. Você precisa ativar em cada celular ou computador separadamente.
+
+### Posso apagar só uma parcela?
+
+Sim! Cada parcela é um lançamento separado. Apagar uma não apaga as outras.
+
+### A foto do comprovante não ficou boa, o que fazer?
+
+- Tire a foto de novo, com mais luz.
+- Deixe a câmera bem firme.
+- Tente deixar o comprovante o mais reto possível.
+- Lembre-se: o aplicativo mostra uma tela de revisão para você conferir e corrigir.
+
+### Posso editar os lançamentos de outra pessoa?
+
+**Modo sozinho:** Sim, você é o único usando.
+
+**Modo família/empresa:**
+- Se você é **administrador**: Sim, pode editar tudo.
+- Se você é **membro**: Só pode editar seus próprios lançamentos.
+
+### Como faço se perdi o acesso?
+
+**Modo sozinho:** Se você limpou os dados do navegador e não tem backup, infelizmente os dados foram perdidos. Por isso é importante fazer backup regularmente.
+
+**Modo família:** Faça login novamente e seus dados voltam.
+
+### O aplicativo é grátis?
+
+Sim! O Minhas Finanças é gratuito e sem propagandas.
 
 ---
 
