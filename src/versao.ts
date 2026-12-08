@@ -1,9 +1,9 @@
 /** Versão instalada nesta build. A cada publicação, atualize a versão e o texto curto de novidades. */
 
-export const VERSAO_APP = '1.6.1'
+export const VERSAO_APP = '1.6.2'
 
 export const NOVIDADES_APP =
-  'Leitura melhor de fotos de cupom tiradas com o celular e PDF de comprovante funcionando de novo.'
+  'Aviso de atualização igual ao do Planner Diário.'
 
 export type InfoVersao = {
   versao: string
