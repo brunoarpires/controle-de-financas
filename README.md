@@ -33,7 +33,7 @@ Mais telas em [`docs/screenshots/`](docs/screenshots).
 
 - 🏠 **Início:** saldo total e do mês, receitas × despesas, gráfico por categoria, evolução dos últimos 6 meses, alertas de orçamento e últimos lançamentos
 - 💸 **Lançamentos:** lista de receitas e despesas com filtros, busca, foto/PDF do comprovante e parcelas (até 48)
-- 🧾 **Leitura de nota fiscal** (NFC-e): QR Code, consulta SEFAZ, OCR no aparelho e tela de revisão; **suporta PDFs** (extração de texto com pdf.js ou OCR de PDFs escaneados)
+- 🧾 **Leitura de nota fiscal** (NFC-e): QR Code, consulta SEFAZ, OCR no aparelho e tela de revisão; **suporta PDFs** (extração de texto com pdf.js ou OCR de PDFs escaneados) e **foto de celular** (recorte, endireitamento, QR Code com leitor nativo/ZXing/jsQR)
 - 🧾 **Leitura de comprovantes:** Google Wallet, apps dos bancos (Nubank, Itaú, Bradesco, BB, Caixa, Santander, Inter, C6, PicPay, Mercado Pago, PagBank), via da maquininha (Stone, Cielo, Rede, Getnet, etc.); **aceita imagens e PDFs**
 - 📊 **Orçamento** mensal por categoria com barras de progresso e alerta ao chegar a 80% e ao estourar
 - 📥 **Importar planilha** (CSV ou Excel): escolhe colunas, define tipo por sinal, ajusta na conferência; **backup** em JSON (com fotos)
@@ -51,7 +51,7 @@ Veja mais detalhes no **[Guia do Usuário](docs/GUIA-DO-USUARIO.md)**.
 
 ## 🏗️ Stack técnica
 
-React 19, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), Supabase (Auth, Postgres com RLS, Storage), Recharts, SheetJS (xlsx), tesseract.js, jsQR, pdf.js, vite-plugin-pwa (Workbox), Vercel Functions (/api/nfce, /api/ocr) e BrasilAPI (CNPJ).
+React 19, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), Supabase (Auth, Postgres com RLS, Storage), Recharts, SheetJS (xlsx), tesseract.js, jsQR, ZXing (wasm), pdf.js, vite-plugin-pwa (Workbox), Vercel Functions (/api/nfce, /api/ocr) e BrasilAPI (CNPJ).
 
 Veja a **[documentação de instalação](docs/INSTALACAO.md)** para detalhes completos sobre configuração e publicação.
 

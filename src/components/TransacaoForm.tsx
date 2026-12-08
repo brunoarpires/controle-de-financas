@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Trash2, Camera, X } from 'lucide-react'
 import { uuid, salvar as salvarReg, excluir as excluirReg, db, type Tipo, type Transacao, type NotaInfo, type ItemNota } from '../db'
 import { useCategorias, useContas } from '../hooks'
+import { normalizarArquivo } from '../pdf'
 import { hojeISO, parseValorBR, comprimirImagem, addMeses, dividirParcelas, formatarCNPJ } from '../utils'
 import { sugerirCategoria, aprender } from '../categorizar'
 import { CampoData, CampoHora, Modal } from './ui'
@@ -32,6 +33,7 @@ export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFe
   useEffect(() => { if (!foto && fotoPath && modoNuvem) urlFoto(fotoPath).then(setNuvemUrl).catch(() => {}) }, [foto, fotoPath])
   const fotoUrl = blobUrl || (fotoPath ? nuvemUrl : '')
   const temFoto = !!foto || !!fotoPath
+  const fotoEhPDF = foto ? foto.type === 'application/pdf' : (transacao?.fotoTipo === 'pdf' || /\.pdf$/i.test(fotoPath ?? ''))
   const membros = useMembros()
   const autor = transacao?.userId ? membros.get(transacao.userId) : undefined
   const editavel = podeEditar(transacao)
@@ -328,18 +330,18 @@ export default function TransacaoForm({ tipoInicial = 'despesa', transacao, onFe
       )}
 
       <div className="flex items-center gap-3 mb-5">
-        {fotoUrl && transacao?.fotoTipo === 'pdf' && (
+        {fotoUrl && fotoEhPDF && (
           <a href={fotoUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-brand-600 hover:underline">
             📄 Comprovante PDF
           </a>
         )}
-        {fotoUrl && transacao?.fotoTipo !== 'pdf' && (
+        {fotoUrl && !fotoEhPDF && (
           <a href={fotoUrl} target="_blank" rel="noreferrer">
             <img src={fotoUrl} className="w-16 h-16 object-cover rounded-xl" alt="Comprovante" />
           </a>
         )}
         {editavel && <label className="btn-ghost cursor-pointer text-sm"><Camera size={18} />{temFoto ? 'Trocar comprovante' : 'Anexar comprovante'}
-          <input type="file" accept="image/*,application/pdf" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setFoto(f.type === 'application/pdf' ? f : await comprimirImagem(f)); setFotoPath(undefined) } }} /></label>}
+          <input type="file" accept="image/*,application/pdf,.pdf" className="hidden" onChange={async (e) => { const o = e.target.files?.[0]; if (o) { const f = await normalizarArquivo(o); setFoto(f.type === 'application/pdf' ? f : await comprimirImagem(f)); setFotoPath(undefined) } }} /></label>}
         {editavel && temFoto && <button type="button" className="text-sm text-rose-600" onClick={() => { setFoto(undefined); setFotoPath(undefined) }}>Remover</button>}
       </div>
       {modoNuvem && transacao && <p className="text-xs text-slate-500 mb-1">Lançado por <b>{autor?.nome ?? 'ex-membro'}</b>{titularNome && <> · Ticket de <b>{titularNome}</b></>}{!editavel && ' — só quem lançou ou um administrador pode alterar.'}</p>}

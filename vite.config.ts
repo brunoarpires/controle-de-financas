@@ -93,7 +93,7 @@ export default defineConfig({
     manifest: { name: 'Minhas Finanças', short_name: 'Finanças', lang: 'pt-BR', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#059669',
       icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] },
     workbox: {
-      globPatterns: ['**/*.{js,css,html,svg,png}'],
+      globPatterns: ['**/*.{js,mjs,css,html,svg,png,wasm}'],
       maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       skipWaiting: false,
       clientsClaim: true,

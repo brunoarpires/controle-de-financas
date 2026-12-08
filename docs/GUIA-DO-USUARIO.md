@@ -158,11 +158,10 @@ O aplicativo consegue ler notas fiscais e comprovantes automaticamente! Ele pree
 
 1. Clique no botão **+**.
 2. Escolha **Foto / comprovante**.
-3. Tire uma foto ou escolha uma imagem da galeria.
-4. Você também pode escolher um arquivo **PDF**.
-5. O aplicativo vai ler a imagem ou o PDF.
-6. Aparece uma tela para você conferir os dados.
-7. Se estiver tudo certo, clique em **Salvar**.
+3. Toque em **Tirar foto** (abre a câmera) **ou** em **Escolher arquivo** (galeria ou arquivos do celular, aceita **imagem ou PDF**).
+4. O aplicativo lê a foto ou o PDF sozinho.
+5. Aparece uma tela para você conferir os dados.
+6. Se estiver tudo certo, clique em **Salvar**.
 
 ![Leitor de nota fiscal](screenshots/mobile-leitor-nota.png)
 *O aplicativo lê automaticamente os dados da nota*
@@ -176,10 +175,22 @@ O aplicativo consegue ler notas fiscais e comprovantes automaticamente! Ele pree
 - Google Wallet / Google Pay.
 - Arquivos PDF (tanto digitais quanto escaneados).
 
+**Dicas para a foto sair boa:**
+- Fotografe de perto, com o cupom esticado (sem dobras) e o **QR Code aparecendo inteiro**.
+- Use boa luz e evite reflexo ou sombra da sua mão. Pode tirar a foto em cima da mesa: o aplicativo corta e endireita o cupom sozinho.
+- Foto de celular "normal" funciona; não precisa ser documento escaneado. A foto pode estar deitada ou de cabeça para baixo.
+- Cupom muito amassado ou foto tremida pode não ser lido. Nesse caso, tente de novo ou preencha o que faltar.
+- Se tiver o **PDF** da nota ou do comprovante (do banco, da loja ou do WhatsApp), prefira o PDF: a leitura é mais certeira.
+
+**Aviso amarelo na tela de conferência:**
+Às vezes aparece uma faixa amarela explicando o que aconteceu. Por exemplo:
+- *"Li o QR Code, mas a SEFAZ não respondeu…"*: o aplicativo achou a nota, mas o site do governo estava fora do ar (ou sem internet). Os dados vieram da leitura da foto: **confira valor e data**. Notas muito recentes podem demorar alguns minutos para aparecer na SEFAZ.
+- *"Não achei o QR Code e não consegui ler tudo…"*: tire outra foto seguindo as dicas acima ou preencha o que faltar.
+
 **Importante:**
 - O aplicativo mostra os dados para você conferir antes de salvar.
 - Nada é salvo automaticamente.
-- Se a foto estiver escura ou tremida, pode não funcionar direito.
+- Depois de salvo, o PDF fica anexado ao lançamento: toque em **Comprovante PDF** para abrir.
 
 ---
 

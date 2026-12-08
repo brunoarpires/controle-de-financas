@@ -37,7 +37,24 @@ export const SEFAZ_HOST_ALLOW: RegExp[] = [
   /^([a-z0-9-]+\.)*svrs\.rs\.gov\.br$/i,
   /^([a-z0-9-]+\.)*svc\.fazenda\.gov\.br$/i,
   /^([a-z0-9-]+\.)*nfe\.fazenda\.gov\.br$/i,
+  // portais estaduais com outros nomes: SC (sef), MS (dfe), PA (sefa), AC (sefaznet), RN (set), RO (sefin), SE (nfce)
+  /^([a-z0-9-]+\.)*(sef|dfe|sefa|sefaznet|set|sefin|nfce)\.[a-z]{2}\.gov\.br$/i,
 ]
+
+/**
+ * Limpa o texto lido do QR: espaços/quebras, falta de protocolo e http:// (muitos estados imprimem http).
+ * A consulta é sempre feita em HTTPS.
+ */
+export function normalizarUrlQr(raw: string): string {
+  let u = raw.trim().replace(/[\s\u200b]+/g, '')
+  if (!/^[a-z]+:\/\//i.test(u)) u = 'https://' + u
+  return u.replace(/^http:\/\//i, 'https://')
+}
+
+/** Página da SEFAZ sem os dados da nota (nota não encontrada / ainda não autorizada / erro da consulta). */
+export function notaSemDados(d: DadosNfceSefaz): boolean {
+  return d.total == null && !d.data && !d.itens.length
+}
 
 export function hostPermitido(hostname: string): boolean {
   const h = hostname.toLowerCase().replace(/\.$/, '')
@@ -73,7 +90,7 @@ export function montarUrlConsulta(opts: { url?: string; chave?: string }): { fet
   let fromUrl: URL | undefined
 
   if (opts.url) {
-    fromUrl = validarUrlNfce(opts.url)
+    fromUrl = validarUrlNfce(normalizarUrlQr(opts.url))
     const p = fromUrl.searchParams.get('p') ?? ''
     if (p) {
       pParam = decodeURIComponent(p)
