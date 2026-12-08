@@ -1,0 +1,408 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-br" dir="ltr">
+<head id="Head"><title>
+	Consulta NFC-e QR Code - Secretaria da Fazenda - Governo do Estado de São Paulo
+</title>
+
+
+    
+
+    <!-- Main Metas -->
+    <meta charset="utf-8" /><meta name="author" content="humans.txt" />
+    <!-- Ajustar -->
+    <meta name="description" content="Secretaria&#32;da&#32;Fazenda&#32;-&#32;Governo&#32;do&#32;Estado&#32;de&#32;São&#32;Paulo" /><meta name="keywords" content="Secretaria,&#32;Fazenda,&#32;Governo,&#32;Estado,&#32;São&#32;Paulo,&#32;Ambiente&#32;de&#32;Pagamentos,&#32;DARE,&#32;JUCESP" /><meta name="viewport" content="width&#32;=&#32;device-width,&#32;initial-scale&#32;=&#32;1.0,&#32;minimum-scale&#32;=&#32;0.5,&#32;maximum-scale&#32;=&#32;2.0,&#32;user-scalable&#32;=&#32;yes" />
+
+    <!--[if lt IE 9]>
+        <meta http-equiv="X-UA-Compatible" content="IE=8" />
+    <![endif]-->
+
+    <script src="../Scripts/jquery-3.7.1.min.js"></script>
+    <script src="../Scripts/jquery-ui-1.13.2.min.js"></script>
+
+    <link rel="shortcut&#32;icon" href="../favicon.ico" type="image/x-icon" /><link rel="icon" type="image/x-icon" href="../favicon.ico" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" media="all" href="../Content/reset.css?v=1.0" /><link rel="stylesheet" media="all" href="../Content/structure.css?v=1.0" title="default" /><link rel="alternate&#32;stylesheet" media="all" href="../Content/contrast.css?v=1.0" title="contrast" /><link rel="stylesheet" media="all" href="../Content/botoes.css?v=1.0" /><link rel="stylesheet" media="all" href="../Xsl/nfe_v310_3/estilos/xslt.css" type="text/css" /><link rel="stylesheet" media="all" href="../Content/sefaz_nfce_complemento.css" type="text/css" /><link href="../Content/consultaPublica/common.css" rel="stylesheet" type="text/css" /><link href="../Content/consultaPublica/internalMaster.css" rel="stylesheet" type="text/css" /><link href="../Content/consultaPublica/consultaPublicaNFe.css" rel="stylesheet" type="text/css" /><link href="../Content/consultaPublica/sistema.css" rel="stylesheet" type="text/css" /><link href="../Content/consultaPublica/nfe-vis.css" rel="stylesheet" type="text/css" /><link href="../Content/themes/base/jquery-ui.min.css" rel="stylesheet" type="text/css" /><link rel="stylesheet" media="all" href="../Content/botoes.css?v=1.0" />
+    <!-- botões -->
+
+    <!-- Edicao do Conteudo -->
+    <link rel="stylesheet" media="all" href="../Content/conteudo.css" />
+
+    <!-- CSS3 Styles -->
+    <link rel="stylesheet" media="all" href="../Content/css3-styles.css?v=1.0" />
+
+    <!--[if IE]>
+            <link rel="stylesheet" media="all" href="../Content/ie-hacks.css?v=1.0" />
+        <![endif]-->
+
+    <!--[if lt IE 9]>
+        <script src='/NFCeConsultaPublica/Scripts/html5.js'></script>
+    <![endif]-->
+
+    
+
+
+    <script type="text/javascript">
+        function IniciarDialog(el) {
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divSucessoMaster') {
+                    $('#divSucessoMaster').dialog({
+                        autoOpen: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Ok": function () {
+                                trigger = "SIM";
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        },
+                        open: function (event, ui) {
+                            $(this).parents(".ui-dialog:first").find(".ui-widget-header").removeClass("ui-widget-header").addClass("ui-widget-header-info");
+                        },
+                        close: function (event, ui) {
+                            $('#hdfMsgConfirmacao').val("S");
+                            $('#divSucessoMaster').dialog('destroy');
+                            __doPostBack('btnDisparaPageLoad', 'CONFIRMACAO');
+                        }
+                    });
+                }
+            }
+
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divAlertaMaster') {
+                    $('#divAlertaMaster').dialog({
+                        autoOpen: false,
+                        resizable: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Ok": function () {
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        },
+                        open: function (event, ui) {
+                            $(this).parents(".ui-dialog:first").find(".ui-widget-header").removeClass("ui-widget-header").addClass("ui-widget-header-info");
+                        },
+                    });
+                }
+            }
+
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divAlertaProsseguirMaster') {
+                    $('#divAlertaProsseguirMaster').dialog({
+                        autoOpen: false,
+                        resizable: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Ok": function () {
+                                __doPostBack('btnDisparaPageLoad', 'PROSSEGUIR');
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        },
+                        open: function (event, ui) {
+                            $(this).parents(".ui-dialog:first").find(".ui-widget-header").removeClass("ui-widget-header").addClass("ui-widget-header-info");
+                        },
+                    });
+                }
+            }
+
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divErroMaster') {
+                    $('#divErroMaster').dialog({
+                        autoOpen: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Ok": function () {
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        }
+                    });
+
+                }
+            }
+
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divErroProsseguirMaster') {
+                    $('#divErroProsseguirMaster').dialog({
+                        autoOpen: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Ok": function () {
+                                __doPostBack('btnDisparaPageLoad', 'PROSSEGUIR');
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        }
+                    });
+                }
+            }
+
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divConfirmaMaster') {
+                    $('#divConfirmaMaster').dialog({
+                        autoOpen: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Sim": function () {
+                                trigger = "SIM";
+                                $('#hdfMsgConfirmacao').val("S");
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            },
+                            "Não": function () {
+                                trigger = "NAO";
+                                $('#hdfMsgConfirmacao').val("N");
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        },
+                        close: function (event, ui) {
+                            if (trigger == undefined)
+                                $('#hdfMsgConfirmacao').val("N");
+                            $('#divConfirmaMaster').dialog('destroy');
+                            __doPostBack('btnDisparaPageLoad', 'CONFIRMACAO');
+                        }
+                    });
+                }
+            }
+
+            if (el) {
+                if (!$(el).hasClass('ui-dialog-content') && el == 'divConfirmaMasterSair') {
+                    $('#divConfirmaMasterSair').dialog({
+                        autoOpen: false,
+                        width: 300,
+                        modal: true,
+                        closeOnEscape: false,
+                        buttons: {
+                            "Sim": function () {
+                                trigger = "SIM";
+                                $('#hdfMsgConfirmacaoSair').val("S");
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            },
+                            "Não": function () {
+                                trigger = "NAO";
+                                $('#hdfMsgConfirmacaoSair').val("N");
+                                $(this).dialog("close");
+                                $(this).dialog('destroy');
+                            }
+                        },
+                        close: function (event, ui) {
+                            if (trigger == undefined)
+                                $("#hdfMsgConfirmacaoSair").val("N");
+                            $('#divConfirmaMasterSair').dialog('destroy');
+                            __doPostBack('btnDisparaPageLoad', 'CONFIRMACAO_SAIR');
+                        }
+                    });
+                }
+            }
+        }
+
+        function openDialog(idDialog) {
+            IniciarDialog(idDialog);
+            $('#' + idDialog).dialog('open');
+        }
+    </script>
+
+</head>
+<body>
+    <form method="post" action="./ConsultaQRCode.aspx?p=35261212345678000195650010000123451000012345%7C2%7C1%7C1%7C0123456789ABCDEF0123456789ABCDEF01234567" id="ctl00">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__LASTFOCUS" id="__LASTFOCUS" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="kkkHiLEZwjAoi11X3yAD63Dn0GI1mb4sfLxfhMHRnUZMTVZieSlndijgo4vo02FILz9TjbUlTeU9OFyJH3vZXOIgfhiuHVzSGOfXQ5cjDr2G2UMys/4+OLxWb5sJIHnUg3n/IA3KNxX+zl4am7AOt32sQw6WXVRagS9d+eX2PxY+nkRZui6ia+pHyP7Q+IBiaNW+p7mMD05O3VoBiaC5KHW9PeM1mfPjzwgdruatTlBdwmjiiZWYS40eZ3Kv7IJNXVrlC2zJ4YzoGrm5SiOPvsFS3iKbULX/BiPc8gnMLGTye0PADPviqs6mvkGwbWEJe3rBSxMdA0Vs2hpwSmm3xJCy2kwJeY67Itgbt0fZI38xwpdRg7f+enOleAqZRFLYnL5iscnREBvb5bZd7T19kvsbmyDSwQpzj3gz6KhSoYhbGp3K+2bD3Vq4g+BJKaIq85T8gAkUQO8I+qIC6lKO+RsbYfC45ysAJ3IVRbaUfXZtdQpi5vhfOsj4pRgaPw1j66ZySCvjDGa/rCCNw5N3nuNzFjRwqwonIyDeaKBydxkyuo8+9Q3U7kbGBMSfVQcRy3MNFbxQSsu+lF4/nguXjg==" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['ctl00'];
+if (!theForm) {
+    theForm = document.ctl00;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/NFCeConsultaPublica/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZKaPA8rduY97EVto9uGHpzHa2VBKO5L8wtvO-f64zvy22nW69agtenlnfbza-HfpYQ2&amp;t=639190725332169432" type="text/javascript"></script>
+
+
+<script src="/NFCeConsultaPublica/ScriptResource.axd?d=uHIkleVeDJf4xS50Krz-yGvInzyz3jWUV39d17sY8Gr1zZGiDX1P_JkxzQTxGszcKS-MxNwx2s_9m_T_afVf_Z9M56mAoIOXt0YChpOgyn2BSgYllUEnvRCuyvhHS73RF01bnDVHf5VuYMcTS34bFsrJeQhUsa4dsWEQx8B1a8k1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<script src="/NFCeConsultaPublica/ScriptResource.axd?d=Jw6tUGWnA15YEa3ai3FadAwegM2uVi1Oc84D1IMqEbHdCh6xu8_Up6QIe7Ph8Ftar5F9nySaNylOAwf19W7Wun75X1UMYtMC8Y4vVzfmPe8eErS-4IAT5ApYvCDwK8sMOxIifAQB4kxkLqKBt64xuqMa90ZQIibb5KisJt9o6SU1&amp;t=ffffffffbec1863d" type="text/javascript"></script>
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="59238BB3" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="xDr/AUI83PakO8T93zX9yopHa2DDGp+QvGC8mhIfyc96JgvwqPObhqp52JoULWyRTDEnMVPSSnpiMkDcN6xYPmjCjAbnTaJOBgpgasXcTgsqcn+mFXejJYK5xzgrkKpq5ggPRD6qJy2Uwmuknp+uzvpC+N5pccdFXXW63DT+f5qdCP/OzcT93doyQ9bCgvpxY9YTFJ94gmshvm0KKHGPmYt9uTVB05Perp2ttoaUZxMLNGdAZjrDPtlPvMiQPhoxMUrt3A/4pnTuBuP1hkttdw0cxTa9mkVSQh5NsJxY5l8=" />
+</div>
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$ctl26', 'ctl00', ['tctl00$UpdatePanelMensagens','UpdatePanelMensagens'], [], [], 90, 'ctl00');
+//]]>
+</script>
+
+        <header id="HeaderSefaz" role="banner" class="naoImprimir">
+
+            <hgroup>
+                <h1 class="hide" title="Secretaria da Fazenda - Governo do Estado de São Paulo">Secretaria da Fazenda - Governo do Estado de São Paulo</h1>
+                <h2 class="naoImprimir" title="Nota Fiscal de Consumidor Eletrônica">Nota Fiscal de Consumidor Eletrônica</h2>
+            </hgroup>
+
+            <!-- accessibility bar -->
+            <nav role="navigation">
+                <span class="hide">Menu de Acesso</span>
+                <ul class="access naoImprimir">
+                    <li class="wheelchair"><a href="#" title="Menu de Acessibilidade"><span></span>Acessibilidade</a></li>
+                    <li class="hide skip-menu"><a href="#menu">Ir para Menu</a></li>
+                    <li class="skip-content"><a href="#ConteudoPrincipal" title="Ir para Conteúdo"><span></span>Ir para Conteúdo</a></li>
+                    <li class="contraste"><a href="#" title="Contraste"><span></span>Contraste</a></li>
+                    <li class="txt-size-menos"><a href="#" class="decreaseFont" title="Diminuir Fonte"><span></span><em class="hide">Tamanho da Fonte: menor</em></a></li>
+                    <li class="txt-size-mais"><a href="#" class="increaseFont" title="Aumentar Fonte"><span></span><em class="hide">Tamanho da Fonte : maior</em></a></li>
+                    
+                </ul>
+            </nav>
+            <!-- /accessibility bar -->
+
+            <!-- Menu Web Form -->
+
+            
+
+            
+            
+
+            <!-- OS ITENS DE MENU PODEM SER ENCONTRADOS NO ARQUIVO WEB.SITEMAP NO ROOT DA APLICAÇÃO -->
+            
+
+            
+
+            
+            
+            
+            <!-- /menu principal -->
+
+            <!-- breadcrumb -->
+            
+            <!-- /breadcrumb -->
+
+            <!-- Div necessária para não 'sumir' o banner do estado de SP quando não tem menu-->
+            
+
+        </header>
+        <!-- END HEADER -->
+
+        <!-- Divs de mensagens - Início -->
+        <div id="UpdatePanelMensagens">
+	
+
+                <input type="hidden" name="ctl00$hdfNegacaoAtual" id="hdfNegacaoAtual" />
+                <input type="hidden" name="ctl00$hdfConfirmacaoAtual" id="hdfConfirmacaoAtual" />
+                <input type="hidden" name="ctl00$hdfProsseguimentoAtual" id="hdfProsseguimentoAtual" value="RedirectParaConsultaPublica" />
+                <input type="hidden" name="ctl00$hdfMsgConfirmacao" id="hdfMsgConfirmacao" />
+                <input type="hidden" name="ctl00$hdfMsgConfirmacaoSair" id="hdfMsgConfirmacaoSair" />
+                <input type="hidden" name="ctl00$hdfMsgConfirmacaoRecusa" id="hdfMsgConfirmacaoRecusa" />
+            
+</div>
+
+        <input name="ctl00$txtMotivoRecusa" type="text" onchange="javascript:setTimeout(&#39;__doPostBack(\&#39;ctl00$txtMotivoRecusa\&#39;,\&#39;\&#39;)&#39;,&#32;0)" onkeypress="if&#32;(WebForm_TextBoxKeyHandler(event)&#32;==&#32;false)&#32;return&#32;false;" id="txtMotivoRecusa" style="display: none" />
+
+        <div id="divSucessoMaster" title="Sucesso" style="display: none">
+            <strong><span id="spnSucessoMaster" class="corTextoMensagem"></span></strong>
+        </div>
+
+        <div id="divAlertaMaster" title="Alerta" style="display: none">
+            <span id="spnAlertaMaster" class="corTextoMensagem"></span>
+        </div>
+
+        <div id="divAlertaProsseguirMaster" title="Alerta" style="display: none">
+            <span id="spnAlertaProsseguirMaster" class="corTextoMensagem"></span>
+        </div>
+
+        <div id="divConfirmaMaster" title="Confirmar" style="display: none">
+            <strong><span id="spnConfirmar" class="corTextoMensagem"></span></strong>
+        </div>
+
+        <div id="divConfirmaMasterSair" title="Sair" style="display: none">
+            <strong><span id="spnConfirmarSair"></span></strong>
+        </div>
+
+        <div id="divErroMaster" title="Erro" style="display: none">
+            <strong><span id="spnErroMaster" class="corTextoErro"></span></strong>
+        </div>
+
+        <div id="divErroProsseguirMaster" title="Erro" style="display: none">
+            <strong><span id="spnErroProsseguirMaster" class="corTextoErro"></span></strong>
+        </div>
+
+        <div id="divConfirmaRecusaMaster" title="Informar o Motivo do Indeferimento" style="display: none">
+            <textarea name="ctl00$txtMotivoRecusaTemp" rows="10" cols="47" id="txtMotivoRecusaTemp" onblur="copiarValorRecusa(this.value,&#32;10000);" onkeyup="habilitarConfirmaRecusa(this.id)" onkeypress="return&#32;imposeMaxLength(this,&#32;10000);">
+</textarea>
+        </div>
+
+        <input type="submit" name="ctl00$btnDisparaPageLoad" value="" id="btnDisparaPageLoad" style="display: none" />
+        <!-- Divs de mensagens - fim -->
+
+        <!-- CONTAINER -->
+        <section id="ConteudoPrincipal" class="container" role="main">
+            
+    <h1></h1>
+    <div class="box-padrao" style="margin-left:360px; margin-bottom:0">
+        <h3 style="text-align: left">Consulta Pública por QR Code</h3>
+    </div>
+
+        </section>
+        <!-- END CONTAINER -->
+
+        <!-- FOOTER -->
+        <div id="footer" class="naoImprimir">
+            <div id="tf_rodape_versao" style="font-size: 10px; color: gray; float:right">
+                Versão do Site: 1.2.7.1-P20
+            </div>
+            <footer role="contentinfo" class="naoImprimir">
+                <div class="naoImprimir">
+                    <p>Secretaria da Fazenda do Estado de São Paulo</p>
+                    <address>Av. Rangel Pestana, 300 - São Paulo / SP - 01017-911 - PABX (11)3243-3400</address>
+                </div>
+                <div class="selos naoImprimir">
+                    <img src='/NFCeConsultaPublica/img/footer-selo-dasilva.png' alt="Aprovado AAA" width="80" height="40">
+                    <img src='/NFCeConsultaPublica/img/footer-selo-wcag.png' alt="Aprovado AAA" width="80" height="40">
+                </div>
+            </footer>
+        </div>
+        <!-- END FOOTER -->
+
+    
+
+<script type="text/javascript">
+//<![CDATA[
+$('#spnErroProsseguirMaster').html('<ul><li>Problemas na consulta via QR Code – QR Code inválido. Erro(s): </br>- Dígito verificador Chave de Acesso do QR Code inválido</li></ul>'); $(function(){openDialog('divErroProsseguirMaster');});//]]>
+</script>
+</form>
+
+    <!-- Scripts Unificados -->
+    <script src='/NFCeConsultaPublica/Scripts/scripts.js'></script>
+    <noscript>Seu navegador não da suporte a JavaScript. Por favor atualize-o!</noscript>
+
+</body>
+</html>

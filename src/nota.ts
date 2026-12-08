@@ -1,9 +1,9 @@
-import jsQR from 'jsqr'
+import { abrirImagem, canvas as novoCanvas, esticarContraste, normalizarIluminacao, paraCinza, pareceFotoDeCamera, recortarPapel } from './fotoPreparo'
 import { db, type ItemNota } from './db'
 import { ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
-import { aplicarSefaz, consultarNfceSefaz, ocrSpaceFallback } from './nfceApi'
+import { aplicarSefaz, consultarNfceSefaz, ocrSpaceFallback, ultimoErroSefaz } from './nfceApi'
 import { cnpjValido, formatarCNPJ, parseDataBR, parseValorBR } from './utils'
-import { ehPDF, prepararPDFParaAnalise } from './pdf'
+import { detectarPDF, prepararPDFParaAnalise } from './pdf'
 
 export interface DadosNota {
   estabelecimento?: string; razaoSocial?: string; cnpj?: string; endereco?: string; cnae?: string
@@ -11,6 +11,7 @@ export interface DadosNota {
   pagamento?: FormaPagamento; hora?: string
   comprovante?: DadosComprovante // preenchido quando a foto é um comprovante bancário
   fontes: string[] // de onde veio cada informação (QR, OCR, BrasilAPI)
+  aviso?: string // explica o que não deu certo na leitura (mostrado na revisão)
 }
 
 export type FormaPagamento = 'credito' | 'debito' | 'pix' | 'dinheiro' | 'outro'
@@ -47,20 +48,10 @@ async function rotacionarBitmap(bmp: ImageBitmap, graus: 0 | 90 | 180 | 270): Pr
   return createImageBitmap(c)
 }
 
+/** QR da NFC-e: leitor nativo → ZXing (wasm) → jsQR, com escalas, recorte e pedaços da foto. */
 export async function lerQRCode(img: Blob): Promise<string | null> {
-  const bmp0 = await createImageBitmap(img)
-  for (const graus of [0, 180, 90, 270] as const) {
-    const bmp = await rotacionarBitmap(bmp0, graus)
-    for (const max of [1600, 1000, 700, 2400]) {
-      const k = Math.min(1, max / Math.max(bmp.width, bmp.height))
-      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k)
-      const ctx = c.getContext('2d', { willReadFrequently: true })!; ctx.drawImage(bmp, 0, 0, c.width, c.height)
-      const d = ctx.getImageData(0, 0, c.width, c.height)
-      const r = jsQR(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' })
-      if (r?.data) return r.data
-    }
-  }
-  return null
+  const { lerQRCodeFoto } = await import('./qrLeitura') // carrega o leitor (wasm) só quando precisa
+  return lerQRCodeFoto(img)
 }
 
 /** Interpreta a URL do QR da NFC-e (versões 1, 2 e 3). */
@@ -143,9 +134,13 @@ export function pontuarTextoOCR(texto: string): number {
 
 export async function executarOCR(img: Blob, progresso?: (p: number) => void): Promise<string> {
   const { createWorker, PSM } = await import('tesseract.js')
-  const bmp0 = await createImageBitmap(img)
+  const bmp0 = await abrirImagem(img)
   const worker = await createWorker('por', 1, { logger: (m: any) => m.status === 'recognizing text' && progresso?.(m.progress) })
   try {
+    if (pareceFotoDeCamera(bmp0.width, bmp0.height)) {
+      const t = await ocrFotoDeCamera(worker, PSM, bmp0)
+      if (t) return t
+    }
     let melhor = '', melhorPts = -1
     // 0° primeiro; se fraco, tenta 180° (foto invertida) e depois 90°/270°
     for (const graus of [0, 180, 90, 270] as const) {
@@ -168,6 +163,54 @@ export async function executarOCR(img: Blob, progresso?: (p: number) => void): P
     }
     return melhor
   } finally { await worker.terminate() }
+}
+
+/**
+ * Foto de celular: recorta o cupom (tira a mesa), endireita, amplia/reduz para ~1400 px de largura,
+ * remove sombra e lê como um bloco único (mantém descrição e preço na mesma linha).
+ * Devolve '' se não conseguir texto bom (o fluxo antigo tenta em seguida).
+ */
+async function ocrFotoDeCamera(worker: any, PSM: any, bmp0: ImageBitmap): Promise<string> {
+  const base: HTMLCanvasElement | ImageBitmap = recortarPapel(bmp0) ?? bmp0
+  const deitado = base.width > base.height * 1.15
+  const ordem: (0 | 90 | 180 | 270)[] = deitado ? [90, 270, 0, 180] : [0, 180, 90, 270]
+  let melhor = '', melhorPts = -1
+  for (const graus of ordem) {
+    const blob = await prepararFotoOcr(base, graus)
+    for (const psm of [PSM.SINGLE_BLOCK, PSM.SINGLE_COLUMN]) {
+      await worker.setParameters({ tessedit_pageseg_mode: psm, preserve_interword_spaces: '1' })
+      const { data } = await worker.recognize(blob)
+      const texto = data.text || ''
+      const pts = pontuarTextoOCR(texto)
+      if (pts > melhorPts) { melhor = texto; melhorPts = pts }
+      if (melhorPts >= 120) return melhor
+      if (pts < 40) break // orientação errada: nem tenta o outro modo
+    }
+    if (melhorPts >= 90) return melhor
+  }
+  return melhorPts >= 40 ? melhor : ''
+}
+
+async function prepararFotoOcr(fonte: HTMLCanvasElement | ImageBitmap, graus: 0 | 90 | 180 | 270): Promise<Blob> {
+  const trocar = graus === 90 || graus === 270
+  const larg = trocar ? fonte.height : fonte.width, alt = trocar ? fonte.width : fonte.height
+  let k = Math.min(3, Math.max(0.25, 1400 / larg))
+  if (alt * k > 6000) k = Math.max(900 / larg, 6000 / alt)
+  const c = novoCanvas(larg * k, alt * k)
+  const ctx = c.getContext('2d', { willReadFrequently: true })!
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height)
+  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(graus * Math.PI / 180); ctx.scale(k, k)
+  ctx.drawImage(fonte, -fonte.width / 2, -fonte.height / 2)
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  const d = ctx.getImageData(0, 0, c.width, c.height)
+  let g = paraCinza(d.data, c.width, c.height)
+  inverterSeEscuro(g)
+  g = normalizarIluminacao(g, c.width, c.height)
+  esticarContraste(g, 0.5)
+  for (let i = 0, p = 0; p < g.length; i += 4, p++) d.data[i] = d.data[i + 1] = d.data[i + 2] = g[p]
+  ctx.putImageData(d, 0, 0)
+  return new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))
 }
 
 async function ocrEmFatias(worker: { recognize: (b: Blob) => Promise<{ data: { text: string } }> }, bmp: ImageBitmap): Promise<string> {
@@ -286,7 +329,7 @@ export function extrairTotalNota(linhas: string[]): number | undefined {
     if (ehCabecalho(n)) continue
     let prio = 0
     // OCR: "Valor e Pagar", "Va1or a Pager", "VALOR PRGO"
-    if (/valor\s+[ae1l]\s+pag[ae]r|va[l1]or\s+[ae1l]\s+pag[ae]r|total\s+[ae1l]\s+pag[ae]r|vl\.?\s*[ae1l]\s+pag[ae]r/.test(n)) prio = 100
+    if (/valor\s+[ae12l]\s+pag[ae]r|va[l1]or\s+[ae12l]\s+pag[ae]r|total\s+[ae12l]\s+pag[ae]r|vl\.?\s*[ae12l]\s+pag[ae]r/.test(n)) prio = 100
     else if (/valor\s+p[ra]g[o0a]|va[l1]or\s+p[ra]g[o0a]|valor\s+prgo/.test(n)) prio = 95
     else if (/cart\w*\s*(de\s*)?cred|forma\s*pag/.test(n) && dinheiro(l)) prio = 88
     else if (/^valor\s*:/.test(n) || /\bvalor\s*:\s*\d/.test(n) || (/compr/i.test(n) && /\bvalor\b/.test(n))) prio = 50 // cupom cartão (OCR costuma errar dígito)
@@ -414,58 +457,55 @@ export function interpretarLeitura(texto: string, opts: OpcoesComprovante = {}):
   return r
 }
 
+/** Mensagem simples para a tela de revisão quando a leitura não foi completa. */
+export function avisoLeitura(r: DadosNota, foiImagem: boolean, erroSefaz?: string): string | undefined {
+  if (r.comprovante || r.fontes.includes('SEFAZ')) return undefined
+  const incompleto = r.total == null || !r.data
+  if (r.fontes.includes('QR Code')) {
+    const pq = erroSefaz && /internet|resposta/i.test(erroSefaz) ? 'a SEFAZ não respondeu (sem internet ou site fora do ar)'
+      : erroSefaz && /captcha/i.test(erroSefaz) ? 'a SEFAZ pediu verificação (captcha)'
+      : erroSefaz && /não suportada|allowlist/i.test(erroSefaz) ? 'a consulta automática ainda não funciona para o estado desta nota'
+      : 'a SEFAZ não mostrou a nota agora (notas recentes podem levar alguns minutos)'
+    return `Li o QR Code, mas ${pq}. Os dados abaixo vieram da leitura da foto: confira valor e data.`
+  }
+  if (foiImagem && incompleto) return 'Não achei o QR Code e não consegui ler tudo. Dica: foto de perto, com o cupom esticado, boa luz e sem reflexo — ou preencha o que faltar.'
+  return undefined
+}
+
 function ocrFraco(r: DadosNota) {
   return r.total == null || !r.data
 }
 
-/** 
- * Processa arquivo (imagem ou PDF) para análise.
- * Se for PDF com texto, interpreta diretamente; se for PDF escaneado ou imagem, usa OCR.
- */
-async function processarArquivo(arquivo: Blob, etapa: (msg: string, p?: number) => void): Promise<{ tipo: 'pdf-texto' | 'pdf-imagem' | 'imagem'; dados: string | Blob; fontePDF?: string }> {
-  if (ehPDF(arquivo)) {
+/** Processa arquivo (imagem ou PDF). PDF digital: usa o texto; escaneado: usa a imagem da 1ª página. */
+async function processarArquivo(arquivo: Blob, etapa: (msg: string, p?: number) => void): Promise<{ tipo: 'pdf-texto' | 'pdf-imagem' | 'imagem'; texto?: string; img?: Blob; fontePDF?: string }> {
+  if (await detectarPDF(arquivo)) {
     etapa('Lendo o PDF…')
-    const { fonte, dados } = await prepararPDFParaAnalise(arquivo)
-    return { tipo: fonte, dados, fontePDF: fonte === 'pdf-texto' ? 'PDF (texto)' : 'PDF (escaneado)' }
+    const { fonte, texto, imagem } = await prepararPDFParaAnalise(arquivo)
+    return { tipo: fonte, texto: fonte === 'pdf-texto' ? texto : undefined, img: imagem, fontePDF: fonte === 'pdf-texto' ? 'PDF (texto)' : 'PDF (escaneado)' }
   }
-  return { tipo: 'imagem', dados: arquivo }
+  return { tipo: 'imagem', img: arquivo }
 }
 
 /** Fluxo completo: QR → SEFAZ → OCR (Tesseract) → OCR.space (opcional) → CNPJ. Aceita imagem ou PDF. */
 export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: number) => void, opts: OpcoesComprovante = {}): Promise<DadosNota> {
   const r: DadosNota = { itens: [], fontes: [] }
-  
-  // Processa arquivo (PDF ou imagem)
-  const { tipo, dados, fontePDF } = await processarArquivo(arquivo, etapa)
-  
-  let img: Blob
-  let textoPDF: string | undefined
-  
-  if (tipo === 'pdf-texto') {
-    // PDF com texto: interpreta diretamente
-    textoPDF = dados as string
-    img = dados as Blob // para fallback de QR (renderizamos a imagem em processarArquivo)
-    if (fontePDF) r.fontes.push(fontePDF)
-  } else if (tipo === 'pdf-imagem') {
-    // PDF escaneado: usa a imagem renderizada
-    img = dados as Blob
-    if (fontePDF) r.fontes.push(fontePDF)
-  } else {
-    // Imagem normal
-    img = dados as Blob
-  }
-  
-  // Tenta ler QR Code (se for imagem ou PDF renderizado)
-  if (tipo !== 'pdf-texto') {
+  const { tipo, texto: textoPDF, img: imgPDF, fontePDF } = await processarArquivo(arquivo, etapa)
+  if (fontePDF) r.fontes.push(fontePDF)
+  const img: Blob | undefined = imgPDF
+
+  // QR Code: foto, PDF escaneado e também a página renderizada do PDF digital (DANFE NFC-e tem QR)
+  if (img) {
     etapa('Procurando o QR Code da nota…')
     const qr = await lerQRCode(img).catch(() => null)
     if (qr) { Object.assign(r, interpretarQR(qr)); r.fontes.push('QR Code') }
   }
 
+  let erroSefaz: string | undefined
   if (r.url || r.chave) {
     etapa('Consultando a nota na SEFAZ…')
     const sefaz = await consultarNfceSefaz({ url: r.url, chave: r.chave })
     if (sefaz?.total != null || sefaz?.data) aplicarSefaz(r, sefaz)
+    else erroSefaz = ultimoErroSefaz ?? 'sem dados'
   }
 
   const sefazOk = r.fontes.includes('SEFAZ') && r.total != null && !!r.data
@@ -477,6 +517,8 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
     if (textoPDF) {
       // Já temos o texto do PDF
       texto = textoPDF
+    } else if (!img) {
+      texto = ''
     } else {
       // Precisa fazer OCR na imagem
       etapa('Lendo o texto da nota (OCR)…', 0)
@@ -484,12 +526,10 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
     }
     
     try {
-      if (!r.fontes.includes('PDF (texto)')) {
-        r.fontes.push('OCR')
-      }
+      if (!textoPDF) r.fontes.push('OCR')
       if (!r.fontes.includes('QR Code')) {
         const l = interpretarLeitura(texto, opts)
-        if (l.comprovante) { Object.assign(r, l); r.fontes = [...new Set([...r.fontes, ...l.fontes])]; return r }
+        if (l.comprovante) { const antes = r.fontes; Object.assign(r, l); r.fontes = [...new Set([...antes, ...(textoPDF ? [] : l.fontes)])]; return r }
       }
       const preencherOcr = (t: Partial<DadosNota>, sobrescrever = false) => {
         if (sobrescrever) {
@@ -509,7 +549,7 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
       }
       preencherOcr(interpretarTextoOCR(texto), false)
 
-      if (ocrFraco(r)) {
+      if (ocrFraco(r) && img && !textoPDF) {
         etapa('Tentando OCR reforçado…')
         const extra = await ocrSpaceFallback(img)
         if (extra) {
@@ -527,6 +567,7 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
     } catch (e) { console.warn('OCR falhou', e) }
   }
 
+  r.aviso = avisoLeitura(r, tipo !== 'pdf-texto', erroSefaz)
   if (r.chave && chaveValida(r.chave)) { const c = cnpjDaChave(r.chave); if (cnpjValido(c)) r.cnpj = formatarCNPJ(c) }
   if (r.cnpj) {
     etapa('Consultando o CNPJ do estabelecimento…')

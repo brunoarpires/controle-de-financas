@@ -17,24 +17,34 @@ export interface DadosSefaz {
   erro?: string
 }
 
+/** Por que a última consulta à SEFAZ falhou (para explicar na tela de revisão). */
+export let ultimoErroSefaz: string | undefined
+
 /** Consulta /api/nfce (SEFAZ). Falha silenciosa se offline/captcha/não deployado. Sem API key. */
 export async function consultarNfceSefaz(opts: { url?: string; chave?: string }): Promise<DadosSefaz | null> {
+  ultimoErroSefaz = undefined
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { ultimoErroSefaz = 'sem internet'; return null }
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     try {
       const r = await fetch('/api/nfce', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: opts.url, chave: opts.chave }),
+        body: JSON.stringify({ url: opts.url?.trim(), chave: opts.chave }),
+        signal: AbortSignal.timeout(25_000),
       })
       if (!r.ok) {
-        if (tentativa === 0) { await new Promise((x) => setTimeout(x, 600)); continue }
+        const j = await r.json().catch(() => null) as { erro?: string } | null
+        ultimoErroSefaz = j?.erro || `HTTP ${r.status}`
+        // 4xx (link inválido, nota não encontrada, captcha) não melhora tentando de novo
+        if (tentativa === 0 && r.status >= 500 && r.status !== 503) { await new Promise((x) => setTimeout(x, 800)); continue }
         return null
       }
       const j = await r.json() as DadosSefaz
-      if (!j || j.erro) return null
+      if (!j || j.erro) { ultimoErroSefaz = j?.erro; return null }
       return j
     } catch {
-      if (tentativa === 0) { await new Promise((x) => setTimeout(x, 600)); continue }
+      ultimoErroSefaz = 'sem resposta'
+      if (tentativa === 0) { await new Promise((x) => setTimeout(x, 800)); continue }
       return null
     }
   }

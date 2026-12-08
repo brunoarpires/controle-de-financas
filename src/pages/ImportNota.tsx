@@ -5,6 +5,7 @@ import { useCategorias, useContas } from '../hooks'
 import { brl, comprimirImagem, formatarCNPJ, hojeISO, parseValorBR, addMeses, dividirParcelas } from '../utils'
 import { analisarNota, consultarCNPJ, resumoCNPJ, type DadosNota } from '../nota'
 import { rotuloComprovante } from '../comprovante'
+import { normalizarArquivo } from '../pdf'
 import { aprender, sugerirCategoria } from '../categorizar'
 import { CampoData, CampoHora, Titulo } from '../components/ui'
 import { ir, tipoImportarNota, useRota } from '../rota'
@@ -32,7 +33,8 @@ export default function ImportNota() {
   const [buscandoCnpj, setBuscando] = useState(false)
   useEffect(() => { if (!contaId && contas[0]) setContaId(contas[0].id) }, [contas, contaId])
 
-  async function escolher(f: File) {
+  async function escolher(original: File) {
+    const f = await normalizarArquivo(original) // PDF sem tipo (WhatsApp/Drive/Arquivos) vira application/pdf
     const ehPDF = f.type === 'application/pdf'
     const c = ehPDF ? f : await comprimirImagem(f, 1600, 0.8)
     setFoto(c); setUrl(URL.createObjectURL(c)); setD(null)
@@ -58,6 +60,9 @@ export default function ImportNota() {
       const catRecarga = comp?.tipo === 'recarga' ? catsNat.find((c) => /telefon|celular|internet/i.test(sem(c.nome)))?.id : undefined
       if (catRecarga) setCategoriaId(catRecarga)
       else setCategoriaId((await sugerirCategoria(comp ? `${comp.favorecido ?? ''} ${comp.descricao}` : `${r.estabelecimento ?? ''} ${r.razaoSocial ?? ''}`, nat, r.cnae)) ?? catsNat.find((c) => c.nome === 'Outros')?.id)
+    } catch (e) {
+      console.error('Falha ao ler o arquivo', e)
+      alert(e instanceof Error && /PDF/.test(e.message) ? e.message : 'Não consegui ler este arquivo. Tente outra foto ou o PDF original do banco/loja.')
     } finally { setEtapa(null) }
   }
   async function buscarCNPJ() {
@@ -141,8 +146,8 @@ export default function ImportNota() {
           </div>
           <p className="text-xs text-slate-500 mb-6">{natureza === 'receita' ? 'O lançamento será uma receita (Pix recebido, TED recebida, venda na maquininha…). Você pode trocar depois da leitura.' : 'O lançamento será uma despesa, a não ser que o comprovante seja um Pix ou uma transferência recebida.'}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <label className="btn-primary py-4 text-lg cursor-pointer"><Camera />Tirar foto<input type="file" accept="image/*,application/pdf" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
-            <label className="btn-ghost py-4 text-lg cursor-pointer"><ImagePlus />Escolher arquivo<input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
+            <label className="btn-primary py-4 text-lg cursor-pointer"><Camera />Tirar foto<input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
+            <label className="btn-ghost py-4 text-lg cursor-pointer"><ImagePlus />Escolher arquivo<input type="file" accept="image/*,application/pdf,.pdf" className="hidden" onChange={(e) => e.target.files?.[0] && escolher(e.target.files[0])} /></label>
           </div>
         </div>
       )}
@@ -170,7 +175,8 @@ export default function ImportNota() {
           {d && (
             <div className="card space-y-3">
               <div><h2 className="font-bold text-lg">Confira os dados</h2>
-                <p className="text-xs text-slate-500">Lido via: {d.fontes.join(' + ') || 'nada encontrado — preencha manualmente'}. Corrija o que estiver errado e toque em Salvar.</p></div>
+                <p className="text-xs text-slate-500">Lido via: {d.fontes.join(' + ') || 'nada encontrado — preencha manualmente'}. Corrija o que estiver errado e toque em Salvar.</p>
+                {d.aviso && <p className="mt-1 rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">{d.aviso}</p>}</div>
               <div>
                 <label className="label">Tipo do lançamento</label>
                 <div className="grid grid-cols-2 gap-2" data-testid="tipo-lancamento" role="group" aria-label="Tipo do lançamento">

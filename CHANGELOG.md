@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1 — 08/12/2026
+
+- **Leitura de foto de celular melhorada**: QR Code com leitor nativo do aparelho → ZXing (WebAssembly, gratuito, offline) → jsQR, em várias escalas e pedaços da foto; recorta o cupom da mesa, endireita e tira a sombra antes do OCR; respeita a orientação (EXIF) da foto.
+- **SEFAZ**: aceita link do QR em `http://`, sem protocolo ou com quebras; mais portais estaduais liberados; nova tentativa em falha temporária; "nota não encontrada" deixa de contar como sucesso vazio.
+- **Aviso amarelo** na revisão quando o QR foi lido mas a SEFAZ falhou, ou quando a foto não deu para ler (com dica).
+- **PDF de comprovante voltou a funcionar**: o worker do pdf.js agora vai junto com o app (antes vinha de um CDN em endereço inexistente). Texto do PDF mantém as linhas, PDF escaneado é lido em alta resolução, PDF sem tipo (WhatsApp/Drive) é reconhecido e o QR Code da página também é lido. **Tirar foto** abre só a câmera; **Escolher arquivo** aceita imagem ou PDF.
+
 ## 1.6.0 — 05/12/2026
 
 - **Suporte a anexar arquivos PDF como comprovantes**: Agora é possível anexar arquivos PDF além de fotos (imagens) em lançamentos de despesas e receitas.

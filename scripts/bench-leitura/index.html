@@ -1,0 +1,20 @@
+<!doctype html><html><body><script type="module">
+import { lerQRCode, executarOCR, interpretarTextoOCR } from '/src/nota.ts'
+window.ler = async (b64, modo) => {
+  const bin = atob(b64), u8 = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i)
+  const blob = new Blob([u8], { type: 'image/jpeg' })
+  const out = {}
+  let t = performance.now()
+  if (modo !== 'ocr') { out.qr = await lerQRCode(blob).catch((e) => 'ERRO ' + e); out.msQr = Math.round(performance.now() - t) }
+  if (modo !== 'qr') {
+    t = performance.now()
+    const texto = await executarOCR(blob)
+    out.msOcr = Math.round(performance.now() - t)
+    const r = interpretarTextoOCR(texto)
+    out.total = r.total; out.data = r.data; out.cnpj = r.cnpj; out.chave = r.chave; out.texto = texto.slice(0, 1500)
+  }
+  return out
+}
+window.pronto = true
+</script></body></html>

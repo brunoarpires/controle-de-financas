@@ -2,7 +2,7 @@
  * GET/POST /api/nfce — consulta pública NFC-e (SEFAZ) com allowlist anti-SSRF.
  * Body/query: { url?: string, chave?: string }
  */
-import { montarUrlConsulta, parseHtmlNfce, validarUrlNfce } from './lib/nfce-parse.js'
+import { montarUrlConsulta, normalizarUrlQr, notaSemDados, parseHtmlNfce, validarUrlNfce } from './lib/nfce-parse.js'
 
 type Req = { method?: string; query?: Record<string, string | string[] | undefined>; body?: unknown }
 type Res = {
@@ -32,7 +32,9 @@ export default async function handler(req: Req, res: Res) {
     return
   }
   try {
-    const { url, chave } = lerParams(req)
+    const lido = lerParams(req)
+    const url = lido.url ? normalizarUrlQr(lido.url) : undefined
+    const chave = lido.chave
     if (!url && !chave) {
       res.status(400).json({ erro: 'Informe url do QR ou chave de acesso' })
       return
@@ -44,9 +46,9 @@ export default async function handler(req: Req, res: Res) {
     // Garante que o destino final também está na allowlist
     validarUrlNfce(fetchUrl)
 
-    const ctrl = AbortSignal.timeout(12_000)
-    const r = await fetch(fetchUrl, {
-      signal: ctrl,
+    // SEFAZ às vezes falha na primeira (timeout/5xx): tenta de novo uma vez
+    const buscar = () => fetch(fetchUrl, {
+      signal: AbortSignal.timeout(9_000),
       redirect: 'follow',
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; FinancasPessoais/1.0)',
@@ -54,6 +56,13 @@ export default async function handler(req: Req, res: Res) {
         'Accept-Language': 'pt-BR,pt;q=0.9',
       },
     })
+    let r: Response
+    try {
+      r = await buscar()
+      if (r.status >= 500) r = await buscar()
+    } catch {
+      r = await buscar()
+    }
     if (!r.ok) {
       res.status(502).json({ erro: `SEFAZ respondeu ${r.status}`, uf, chave: ch })
       return
@@ -71,6 +80,10 @@ export default async function handler(req: Req, res: Res) {
     const dados = parseHtmlNfce(html, { url: fetchUrl, chave: ch, uf })
     if (dados.aviso && !dados.total) {
       res.status(503).json({ erro: dados.aviso, ...dados })
+      return
+    }
+    if (notaSemDados(dados)) {
+      res.status(404).json({ erro: 'A SEFAZ não mostrou os dados desta nota (pode levar alguns minutos para aparecer)', uf: dados.uf, chave: dados.chave })
       return
     }
     res.status(200).json(dados)
