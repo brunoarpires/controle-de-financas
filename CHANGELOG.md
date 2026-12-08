@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 — 08/12/2026
+
+- **Aviso de atualização igual ao do Planner Diário**: mesmo código e mesmos textos. O texto padrão do aviso é "Há uma versão nova do Minhas Finanças. Toque em Atualizar agora para carregar as novidades. Seus dados e o login continuam como estão."
+
 ## 1.6.1 — 08/12/2026
 
 - **Leitura de foto de celular melhorada**: QR Code com leitor nativo do aparelho → ZXing (WebAssembly, gratuito, offline) → jsQR, em várias escalas e pedaços da foto; recorta o cupom da mesa, endireita e tira a sombra antes do OCR; respeita a orientação (EXIF) da foto.

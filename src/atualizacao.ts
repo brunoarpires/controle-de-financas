@@ -1,7 +1,7 @@
 import { haNovaVersao, NOVIDADES_APP, VERSAO_APP, type InfoVersao } from './versao'
 
 export const AVISO_ATUALIZACAO_SW =
-  'Há uma versão nova do app. Toque em Atualizar agora para carregar as novidades. Seus dados e o login continuam como estão.'
+  'Há uma versão nova do Minhas Finanças. Toque em Atualizar agora para carregar as novidades. Seus dados e o login continuam como estão.'
 
 export const INTERVALO_CHECAGEM_MS = 5 * 60 * 1000
 
