@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.3 — 09/12/2026
+
+- **Compra parcelada no comprovante da maquininha** (Ton, Stone, Cielo, Rede, Getnet, PagBank, Mercado Pago, SumUp, InfinitePay e Google Wallet): lê "3X SEM JUROS DE R$ 262,84", "PARCELADO LOJA 3X", "PARC: 3X", "3 PARCELAS" etc. e confere que o total ≈ parcelas × valor da parcela. O lançamento usa o **total**, nunca o valor de uma parcela.
+- Na revisão, "Parcelado" já vem marcado com o número de parcelas lido (editável), com a dica "3× de R$ 262,84 (a última, R$ 262,85)". Ao salvar, cria uma parcela por mês no cartão de crédito, como no lançamento manual.
+- **Corrigido**: via do cliente da Ton — o nome da loja não vira mais "Compra 09/12/2026 • 10:53", o ID passa a ser a autorização (AUT PAG) e a maquininha é reconhecida com "ton" na linha da via; cupom de débito em tabela deixa de ser lido como crédito. "1X", crédito à vista e quantidades de itens ("3x PASTEL") não viram parcelamento.
+
 ## 1.6.2 — 08/12/2026
 
 - **Aviso de atualização igual ao do Planner Diário**: mesmo código e mesmos textos. O texto padrão do aviso é "Há uma versão nova do Minhas Finanças. Toque em Atualizar agora para carregar as novidades. Seus dados e o login continuam como estão."

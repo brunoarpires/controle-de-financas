@@ -58,7 +58,7 @@ export function ehMaquininha(texto: string) {
   const t = sem(texto)
   if (POS.test(t) || /via (do )?(cliente|estabelecimento)/.test(t)) return true
   if (/\bcielo\b|\bgetnet\b|\bsumup\b|pagseguro|moderninha|infinitepay|safrapay|safra pay|mercado pago point/.test(t)) return true
-  if (/(?:^|\n)\s*ton\s*$/m.test(t) && /aut\s*:|\bnsu\b|via /.test(t)) return true
+  if (/(?:^|\n)\s*(?:via (?:do )?(?:cliente|estabelecimento)\s+)?ton\s*$/m.test(t) && /aut\b|\bnsu\b|via /.test(t)) return true
   if (/(?:^|\n)\s*rede\s*$/m.test(t) || /e-rede|\brede\b.*via |via .*\brede\b/.test(t)) return true
   if (/\bsicredi\b/.test(t) && /via (do )?cliente|\bnsu\b|aut\s*:/.test(t)) return true
   return false
@@ -194,7 +194,7 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   else if (/boleto|codigo de barras|linha digitavel|pagamento de (conta|convenio|fatura)/.test(tudo)) tipo = 'boleto'
   else if (carteira || COMPRA_CARTAO.test(tudo) || ehMaquininha(tudo) || POS.test(tudo) || /compra no credito|cartao de credito/.test(tudo)) {
     const creditoExplicit = /credito a vista|credito parcelado|venda (no )?credito|compra no credito|cartao de credito/.test(tudo)
-    const debitoExplicit = /venda (no )?debito|compra no debito|cartao de debito|(?:^|\n)\s*debito(?: a vista)?\s*$/m.test(tudo) || /\bdebito a vista\b/.test(tudo)
+    const debitoExplicit = /venda (no )?debito|compra no debito|cartao de debito|(?:^|\n)[\s|]*debito(?:\s+a\s+vista)?(?:\s+(?:r\s*\$.*|onl\b.*|contactless.*))?[\s|]*(?=\n|$)/.test(tudo) || /\bdebito a vista\b/.test(tudo)
     if (!carteira && debitoExplicit && !creditoExplicit) tipo = 'debito'
     else tipo = 'credito'
   }
@@ -202,7 +202,9 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   else if ((BANDEIRA.test(tudo) && /via cliente|sitef|stone/.test(tudo))) tipo = 'credito'
   else if (/compra no debito|cartao de debito|\bdebito\b/.test(tudo) && !/conta debitada/.test(tudo)) tipo = 'debito'
 
-  const valor = extrairValor(L, N, tudo)
+  const parcelamento = extrairParcelamento(tudo)
+  const lido = extrairValor(L, N, tudo)
+  const { parcelas, valor } = tipo === 'credito' ? conciliarParcelamento(parcelamento, lido, tudo) : { parcelas: undefined, valor: lido }
   const { data, hora } = extrairDataHora(L, N, tudo, campo, opts.hoje)
 
   const iOrig = secao(/^(conta debitada|conta de origem|dados da origem|origem|quem pagou|quem enviou|dados do pagad|de|remetente)\b/)
@@ -245,15 +247,16 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   }
 
   let idTransacao: string | undefined
-  const idc = campo(/^(id da transacao|in da transacao|id\/?transacao|identificador|codigo da transacao|id\b|e2e|end ?to ?end|autenticacao|controle)\b/)
+  const aut = (tipo === 'credito' || tipo === 'debito') ? texto.match(/\bAUT(?:O|ORIZACAO)?(?:\s+PAG(?:TO)?)?\s*[:.]\s*([A-Z0-9]{4,})/i) : null
+  const idc = aut ? undefined : campo(/^(id da transacao|in da transacao|id\/?transacao|identificador|codigo da transacao|id\b|e2e|end ?to ?end|autenticacao|controle)\b/)
   if (idc && /^[A-Za-z0-9:.-]{10,}$/.test(idc.replace(/\s/g, ''))) idTransacao = idc.replace(/\s/g, '')
   if (!idTransacao) { const e2e = texto.replace(/\s/g, '').match(/E\d{8}[A-Za-z0-9]{20,}/); if (e2e) idTransacao = e2e[0] }
-  if (!idTransacao && (tipo === 'credito' || tipo === 'debito')) {
-    const aut = texto.match(/\bAUT(?:O|ORIZACAO)?\s*[:.]?\s*([A-Z0-9]{4,})/i)
-    if (aut) idTransacao = aut[1]
+  if (aut) idTransacao = aut[1]
+  else if (!idTransacao && (tipo === 'credito' || tipo === 'debito')) {
+    const aut2 = texto.match(/\bAUT(?:O|ORIZACAO)?\s*[:.]?\s*([A-Z0-9]{4,})/i)
+    if (aut2) idTransacao = aut2[1]
   }
 
-  const parcelas = extrairParcelas(tudo)
   const bandeira = extrairBandeira(tudo)
   const finalCartao = extrairFinalCartao(texto)
   const telefone = texto.match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g)?.find((t) => /^\(?\d{2}\)?\s?9/.test(t) && !/^\(?0?800|^\(?300/.test(t))
@@ -332,7 +335,7 @@ function extrairDataHora(L: string[], N: string[], tudo: string, campo: (re: Reg
     const prev = i > 0 ? (N[i - 1] ?? sem(L[i - 1])) : ''
     if (/\d{2}\.\d{3}\.\d{3}\/\d{4}/.test(l) || /cnpj|stoneid|aut\s*:/i.test(l)) continue
     if (/^vencimento\b/.test(n) || /^vencimento\b/.test(prev) || /validade apos/.test(n)) continue
-    for (const m of l.matchAll(/(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{2,4})(?:\s*[-–T]?\s*([01]?\d|2[0-3])[:h.]([0-5]\d))?/g)) {
+    for (const m of l.matchAll(/(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{2,4})(?:\s*(?:[-–T•·|]|as|às)?\s*([01]?\d|2[0-3])[:h.]([0-5]\d))?/g)) {
       const iso = parseDataBR(`${m[1]}/${m[2]}/${m[3]}`); if (!iso) continue
       datas.push(iso)
       if (m[4]) {
@@ -428,7 +431,7 @@ function nomePixDestino(L: string[], N: string[], iOrig: number, iDest: number, 
 }
 
 function nomeMaquininha(L: string[], N: string[]): string | undefined {
-  const skip = /stone|via (do )?(cliente|estabelecimento)|mastercard|mastercar|visa\b|elo\b|hipercard|amex|diners|credito|debito|nfc|sitef|fiserv|autorizacao|caixa|lancamento|total|doc[:;]|aut[:;]|auto[:;]|sc[:;]|onl|cnpj|\d{2}[.,]\d{3}|nome no extrato|id da transacao|cartao virtual|proteger sua compra|duvidas sobre|contato com o emissor|google (wallet|pay)|compra aprovada|final\s*[•*.]|nubank|itau|bradesco|santander|\binter\b|picpay|pagbank|mercado pago|c6\s?bank|voce (pagou|enviou|recebeu)|\bcielo\b|\bgetnet\b|\bsumup\b|pagseguro|moderninha|infinitepay|safrapay|sicredi|\bton\b|\brede\b|\bpoint\b|\bnsu\b|^valor\b|^aut\b|^auto\b|^doc\b|^cv\b|r\s*[s$]|favorecido|comprovante|estabelecimento|endereco|^(rua|r\.|av\.|avenida|alameda|travessa|al\.|rodovia|estrada|cep|praca)\b/
+  const skip = /stone|via (do )?(cliente|estabelecimento)|mastercard|mastercar|visa\b|elo\b|hipercard|amex|diners|credito|debito|nfc|sitef|fiserv|autorizacao|caixa|lancamento|total|doc[:;]|aut[:;]|auto[:;]|sc[:;]|onl|cnpj|\d{2}[.,]\d{3}|nome no extrato|id da transacao|cartao virtual|proteger sua compra|duvidas sobre|contato com o emissor|google (wallet|pay)|compra aprovada|final\s*[•*.]|nubank|itau|bradesco|santander|\binter\b|picpay|pagbank|mercado pago|c6\s?bank|voce (pagou|enviou|recebeu)|\bcielo\b|\bgetnet\b|\bsumup\b|pagseguro|moderninha|infinitepay|safrapay|sicredi|\bton\b|\brede\b|\bpoint\b|\bnsu\b|^valor\b|^aut\b|^auto\b|^doc\b|^cv\b|\br\s*[s$](?=\s*\d)|favorecido|^(compra|venda|pagamento)\b|\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}|^parcel|aprovad|^ec\b|^id\b|^sn\b|^rrn\b|comprovante|estabelecimento|endereco|^(rua|r\.|av\.|avenida|alameda|travessa|al\.|rodovia|estrada|cep|praca)\b/
   const nomes: string[] = []
   for (let i = 0; i < Math.min(L.length, 20); i++) {
     if (skip.test(N[i]) || linhaBarraStatus(L[i])) continue
@@ -457,17 +460,93 @@ function nomeCarteira(L: string[], N: string[]): string | undefined {
   return nomeMaquininha(L, N)
 }
 
+export interface Parcelamento {
+  parcelas: number
+  /** Valor de cada parcela impresso no comprovante ("3X SEM JUROS DE R$ 262,84"), quando existe. */
+  valorParcela?: number
+  /** A linha diz "parcelado/parcelas/juros/crédito"? Sem isso, "3x R$ 5,99" pode ser só a quantidade de um item. */
+  confirmado: boolean
+  /** "3X COM JUROS": o valor da parcela já embute os juros. */
+  comJuros: boolean
+}
+
+const RE_VALOR_LINHA = /(\d{1,3}(?:[.\s]\d{3})*[,.]\d{2})(?!\d)/g
+const lerValorLinha = (s: string) => {
+  const todos = [...s.matchAll(RE_VALOR_LINHA)].map((m) => parseValorBR(m[1])).filter((v): v is number => !!v && v > 0)
+  return todos.length ? todos[todos.length - 1] : undefined
+}
+const entreParcelas = (n: number) => Number.isInteger(n) && n >= 2 && n <= 24
+
+/**
+ * Lê "3X SEM JUROS DE R$ 262,84", "PARCELADO LOJA 3X", "CREDITO PARC 3X", "PARC: 3X", "3 PARCELAS",
+ * "PARCELADO EM 3", "QTD PARCELAS: 03", "3x de R$ 50,00"... Ignora "1X"/à vista e quantidades de itens.
+ */
+export function extrairParcelamento(texto: string): Parcelamento | undefined {
+  const t = sem(texto).replace(/[×✕✖]/g, 'x')
+  if (/\ba vista\b/.test(t) && !/parcelad|parcelas|\b\d{1,2}\s*x\s*(sem|com)\s+juros/.test(t)) return undefined
+  const linhas = t.split('\n').map((l) => l.replace(/[|+_=]+/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const achados: Parcelamento[] = []
+  for (let i = 0; i < linhas.length; i++) {
+    const l = linhas[i]
+    const comJuros = /\bcom juros\b/.test(l) || /\bjuros do emissor\b/.test(l)
+    const kw = /parcel|\bparc\b|\bparc[.:]|juros|\bcred(?:ito)?\b/.test(l)
+    const forte = /parcel|\bparc\b|\bparc[.:]|juros/.test(l)
+    const valorProx = () => {
+      const prox = linhas[i + 1]
+      // só quando a linha termina em "... DE" (o valor desceu para a linha de baixo)
+      return /\b(?:de|x)$/.test(l) && prox && /^(?:r\s*[s$]\s*)?\d{1,3}(?:[.\s]\d{3})*[,.]\d{2}$/.test(prox) ? lerValorLinha(prox) : undefined
+    }
+    // "3X SEM JUROS DE R$ 262,84", "CREDITO 2X", "PARC: 3X", "3 X"
+    for (const m of l.matchAll(/(?<![\d,./-])0?(\d{1,2})\s*x(?![a-z0-9])\s*(.*)$/g)) {
+      const n = Number(m[1])
+      if (!entreParcelas(n)) continue
+      const resto = m[2] ?? ''
+      const valorImediato = /^(?:de\s+)?(?:r\s*[s$]\s*)?\d{1,3}(?:[.\s]\d{3})*[,.]\d{2}(?!\d)/.test(resto)
+      const valorParcela = (kw || valorImediato ? lerValorLinha(resto) : undefined) ?? valorProx()
+      if (kw || valorImediato) achados.push({ parcelas: n, valorParcela, confirmado: kw, comJuros })
+      break
+    }
+    // "3 PARCELAS", "em 12 parcelas"
+    const mp = l.match(/(?<![\d,./-])0?(\d{1,2})\s*parcelas?\b/)
+    if (mp && entreParcelas(Number(mp[1]))) achados.push({ parcelas: Number(mp[1]), valorParcela: lerValorLinha(l.slice((mp.index ?? 0) + mp[0].length)) ?? valorProx(), confirmado: true, comJuros })
+    // "PARCELADO EM 3", "PARCELAS: 03", "QTD PARCELAS 3", "PARCELADO LOJA 03"
+    const mq = l.match(/\b(?:parcelas|parcelado|parcelamento|parc)\b[a-z\s.]{0,22}?[:.-]?\s*(?:em\s+)?0?(\d{1,2})(?![\d,./])\b/)
+    if (mq && entreParcelas(Number(mq[1])) && forte) achados.push({ parcelas: Number(mq[1]), valorParcela: undefined, confirmado: true, comJuros })
+  }
+  if (!achados.length) return undefined
+  // Prefere o achado que traz o valor da parcela; depois o confirmado por palavra-chave.
+  const melhor = achados.find((a) => a.valorParcela != null && a.confirmado) ?? achados.find((a) => a.valorParcela != null)
+    ?? achados.find((a) => a.confirmado) ?? achados[0]
+  // "CREDITO PARCELADO 3X" numa linha e "3X R$ 100,00" na outra descrevem o mesmo parcelamento
+  const mesmos = achados.filter((a) => a.parcelas === melhor.parcelas)
+  return { ...melhor, confirmado: mesmos.some((a) => a.confirmado), comJuros: mesmos.some((a) => a.comJuros) && !/sem juros/.test(t) }
+}
+
 export function extrairParcelas(texto: string): number | undefined {
-  const t = sem(texto)
-  if (/\ba vista\b/.test(t) && !/parcelad/.test(t)) return undefined
-  const m = t.match(/(?:credito|parcelad[oa])\s*(?:em\s*)?(\d{1,2})\s*[x×]\b/)
-    || t.match(/(\d{1,2})\s*[x×]\s*(?:de\s+)?(?:r\s*\$|parc)/)
-    || t.match(/\b(\d{1,2})\s*[x×]\b/)
-    || t.match(/parcelad[oa]\s*(?:em\s*)?(\d{1,2})\b/)
-    || t.match(/\b(\d{1,2})\s*parcelas?\b/)
-  if (!m) return
-  const n = Number(m[1])
-  return n >= 2 && n <= 24 ? n : undefined
+  return extrairParcelamento(texto)?.parcelas
+}
+
+/**
+ * Casa o parcelamento com o valor lido: o comprovante imprime o TOTAL ("CRÉDITO R$ 788,53") e a parcela
+ * ("3X SEM JUROS DE R$ 262,84"). O lançamento guarda o total; a parcela só confirma a leitura.
+ */
+function conciliarParcelamento(parc: Parcelamento | undefined, valor: number | undefined, tudo: string): { parcelas?: number; valor?: number } {
+  if (!parc) return { valor }
+  const { parcelas: n, valorParcela: p } = parc
+  if (p == null) return { parcelas: n, valor }
+  const soma = Math.round(n * p * 100) / 100
+  const tol = n * 0.01 + 0.005
+  const bate = (v?: number) => v != null && Math.abs(v - soma) <= tol
+  if (bate(valor)) return { parcelas: n, valor }
+  const candidatos = [...tudo.matchAll(new RegExp(RE_BRL, 'gi'))].map((m) => parseValorBR(m[1])).filter((v): v is number => !!v)
+  const total = candidatos.find(bate)
+  if (total) return { parcelas: n, valor: total }
+  // valor lido é o da própria parcela, ou não há total impresso: usa n × parcela
+  if (valor == null || Math.abs(valor - p) <= 0.005) return { parcelas: n, valor: soma }
+  // "3X COM JUROS DE R$ …": a fatura recebe n × parcela, que passa do valor da compra
+  if (parc.comJuros && soma > valor && soma <= valor * 1.5) return { parcelas: n, valor: soma }
+  // valor da parcela não bate com nada: só mantém o parcelamento se o texto diz que é parcelado
+  return { parcelas: parc.confirmado ? n : undefined, valor }
 }
 
 export function extrairBandeira(texto: string): string | undefined {
@@ -499,7 +578,7 @@ export function extrairAdquirente(texto: string): string | undefined {
     [/\bgetnet\b/, 'Getnet'],
     [/\bcielo\b/, 'Cielo'],
     [/\bsumup\b/, 'SumUp'],
-    [/(?:^|\n)\s*ton\s*$/m, 'Ton'],
+    [/(?:^|\n)\s*(?:via (?:do )?(?:cliente|estabelecimento)\s+)?ton\s*$/m, 'Ton'],
     [/\bstone\b|stoneid/, 'Stone'],
     [/(?:^|\n)\s*rede\s*$|e-rede|\brede\b.*via |via .*\brede\b/m, 'Rede'],
   ]

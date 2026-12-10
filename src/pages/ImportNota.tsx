@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Camera, ImagePlus, Check, Search, X, Loader2 } from 'lucide-react'
 import { uuid, salvar as salvarReg, type ItemNota, type Transacao } from '../db'
 import { useCategorias, useContas } from '../hooks'
-import { brl, comprimirImagem, formatarCNPJ, hojeISO, parseValorBR, addMeses, dividirParcelas } from '../utils'
+import { brl, comprimirImagem, formatarCNPJ, hojeISO, parseValorBR } from '../utils'
+import { parcelamentoLido, dicaParcelas, gerarParcelas } from '../parcelasNota'
 import { analisarNota, consultarCNPJ, resumoCNPJ, type DadosNota } from '../nota'
 import { rotuloComprovante } from '../comprovante'
 import { normalizarArquivo } from '../pdf'
@@ -56,6 +57,8 @@ export default function ImportNota() {
       }
       if (!tipoLanc) setTipoLanc(nat)
       setD(r); setValor(r.total ? r.total.toFixed(2).replace('.', ',') : '')
+      const lido = parcelamentoLido(comp, nat)
+      setParcelado(lido.parcelado); setNParcelas(lido.nParcelas)
       const catsNat = todasCats.filter((c) => c.tipo === nat)
       const catRecarga = comp?.tipo === 'recarga' ? catsNat.find((c) => /telefon|celular|internet/i.test(sem(c.nome)))?.id : undefined
       if (catRecarga) setCategoriaId(catRecarga)
@@ -83,7 +86,8 @@ export default function ImportNota() {
   async function escolherTipo(t: Tipo) {
     if (t === natureza) return
     setTipoLanc(t)
-    setParcelado(false)
+    const lido = parcelamentoLido(d?.comprovante, t)
+    setParcelado(lido.parcelado); setNParcelas(lido.nParcelas)
     setD((atual) => {
       if (!atual?.comprovante) return atual
       const comp = ajustarNatureza(atual.comprovante, t)
@@ -110,10 +114,9 @@ export default function ImportNota() {
     const obs = [obsLivre.trim(), obsComp].filter(Boolean).join(' · ') || undefined
     if (querParcelar) {
       const grupo = uuid()
-      const vals = dividirParcelas(Math.abs(v), nParc)
       const agora = Date.now()
-      const rows: Transacao[] = vals.map((valorParc, i) => ({
-        id: uuid(), tipo: natureza, valor: valorParc, data: addMeses(d.data!, i),
+      const rows: Transacao[] = gerarParcelas(Math.abs(v), nParc, d.data!).map(({ valor: valorParc, data }, i) => ({
+        id: uuid(), tipo: natureza, valor: valorParc, data,
         hora: i === 0 ? (d.hora || undefined) : undefined,
         descricao, categoriaId, contaId, foto: i === 0 ? fotoComp || undefined : undefined,
         fotoTipo: i === 0 ? fotoTipo : undefined,
@@ -211,7 +214,7 @@ export default function ImportNota() {
                     <input inputMode="numeric" className="input" value={nParcelas}
                       onChange={(e) => setNParcelas(e.target.value.replace(/\D/g, '').slice(0, 2))}
                       onBlur={() => { if (nParc < 2) setNParcelas('2'); if (nParc > 48) setNParcelas('48') }} />
-                    {querParcelar && v && v > 0 && <p className="text-xs text-slate-500 mt-1">{nParc}× de R$ {dividirParcelas(Math.abs(v), nParc)[0].toFixed(2).replace('.', ',')}</p>}
+                    {querParcelar && v && v > 0 && <p className="text-xs text-slate-500 mt-1">{dicaParcelas(Math.abs(v), nParc)}{d.comprovante?.parcelas === nParc ? ' · lido do comprovante' : ''}</p>}
                   </div>
                 )}
               </div>}
