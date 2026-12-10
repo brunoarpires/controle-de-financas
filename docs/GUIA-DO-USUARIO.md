@@ -173,7 +173,11 @@ O aplicativo consegue ler notas fiscais e comprovantes automaticamente! Ele pree
 - Pix (enviado ou recebido).
 - Comprovantes de maquininha (Stone, Cielo, Rede, etc.).
 - Google Wallet / Google Pay.
+- **Compras parceladas** (por exemplo, "3X SEM JUROS" no comprovante da maquininha).
 - Arquivos PDF (tanto digitais quanto escaneados).
+
+**Compras parceladas:**
+O aplicativo reconhece compras parceladas em comprovantes de maquininha. Na tela de conferência, a opção **Parcelado** já vem marcada com o número de parcelas (você pode mudar). O valor usado é o **total da compra**, não o de uma parcela. Ao salvar, ele lança uma parcela por mês no cartão de crédito.
 
 **Dicas para a foto sair boa:**
 - Fotografe de perto, com o cupom esticado (sem dobras) e o **QR Code aparecendo inteiro**.
