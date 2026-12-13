@@ -187,6 +187,17 @@ export function pareceFotoDeCamera(w: number, h: number) {
   return r < 1.9 && Math.max(w, h) >= 1600
 }
 
+/**
+ * Print do app (alto e estreito, ex.: tela de detalhe do Google Carteira): região do TOPO (loja, valor grande, data, cartão)
+ * e a escala para relê-la ampliada (~1600 px de largura), sem o mapa e o rodapé que confundem o OCR.
+ */
+export function regiaoTopoPrint(w: number, h: number): { y: number; h: number; k: number } | null {
+  if (h / Math.max(1, w) < 1.6) return null
+  const alt = Math.round(h * 0.42)
+  const k = Math.min(2.5, Math.max(1, 1600 / w))
+  return { y: 0, h: alt, k }
+}
+
 /* ---------- canvas (navegador) ---------- */
 
 /** Abre a imagem respeitando a orientação EXIF (foto "deitada" do celular). */

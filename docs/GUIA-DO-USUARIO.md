@@ -172,9 +172,12 @@ O aplicativo consegue ler notas fiscais e comprovantes automaticamente! Ele pree
 - Comprovantes de banco (Nubank, Itaú, Bradesco, BB, Caixa, etc.).
 - Pix (enviado ou recebido).
 - Comprovantes de maquininha (Stone, Cielo, Rede, etc.).
-- Google Wallet / Google Pay.
+- Google Wallet / Google Pay, inclusive o **print da tela de detalhe da compra** (tema claro ou escuro).
 - **Compras parceladas** (por exemplo, "3X SEM JUROS" no comprovante da maquininha).
 - Arquivos PDF (tanto digitais quanto escaneados).
+
+**Print do Google Carteira:**
+Tire um print da tela de detalhe da compra (a que mostra o nome da loja, o valor grande, a data e o mapa). O aplicativo lê o **valor**, a **loja**, o **endereço** (vai para o campo Endereço), a **data e a hora**, o tipo (crédito ou débito) e a bandeira do cartão; só os 4 últimos dígitos do cartão aparecem. Ele ignora o mapa e o rodapé. Se o valor não vier de primeira, o aplicativo lê de novo o topo da imagem, ampliado. Confira os dados na tela de conferência antes de salvar.
 
 **Compras parceladas:**
 O aplicativo reconhece compras parceladas em comprovantes de maquininha. Na tela de conferência, a opção **Parcelado** já vem marcada com o número de parcelas (você pode mudar). O valor usado é o **total da compra**, não o de uma parcela. Ao salvar, ele lança uma parcela por mês no cartão de crédito.
