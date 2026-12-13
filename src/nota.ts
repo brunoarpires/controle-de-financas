@@ -1,6 +1,6 @@
-import { abrirImagem, canvas as novoCanvas, esticarContraste, normalizarIluminacao, paraCinza, pareceFotoDeCamera, recortarPapel } from './fotoPreparo'
+import { abrirImagem, canvas as novoCanvas, esticarContraste, normalizarIluminacao, paraCinza, pareceFotoDeCamera, recortarPapel, regiaoTopoPrint } from './fotoPreparo'
 import { db, type ItemNota } from './db'
-import { ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
+import { ehCarteiraGoogleDetalhe, ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
 import { aplicarSefaz, consultarNfceSefaz, ocrSpaceFallback, ultimoErroSefaz } from './nfceApi'
 import { cnpjValido, formatarCNPJ, parseDataBR, parseValorBR } from './utils'
 import { detectarPDF, prepararPDFParaAnalise } from './pdf'
@@ -161,7 +161,7 @@ export async function executarOCR(img: Blob, progresso?: (p: number) => void): P
       // 90/270 só se 0° e 180° falharam de verdade
       if (graus === 180 && melhorPts >= 55) break
     }
-    return melhor
+    return await complementarComTopo(worker, PSM, bmp0, melhor)
   } finally { await worker.terminate() }
 }
 
@@ -228,6 +228,53 @@ async function ocrEmFatias(worker: { recognize: (b: Blob) => Promise<{ data: { t
     if (y + h >= bmp.height) break
   }
   return textos.join('\n')
+}
+
+const RE_TEM_VALOR = /(?<![\w,.])r\s*[s$5§]\s*[$§]?\s*\d{1,3}(?:[.\s]\d{3})*[,.]\d{2}(?!\d)/i
+
+/** Pré-processamento do recorte do topo (puro, testável): inverte se escuro e estica o contraste. */
+export function prepararCinzaTopo(gray: Uint8ClampedArray) {
+  inverterSeEscuro(gray)
+  esticarContraste(gray, 0.5)
+  return gray
+}
+
+/**
+ * Print do Google Carteira (ou print que virou comprovante sem valor): o valor grande e o nome da loja ficam no topo,
+ * acima do mapa. Relê só o TOPO, ampliado e com alto contraste, e põe esse texto na frente do texto da imagem inteira.
+ */
+async function complementarComTopo(worker: any, PSM: any, bmp: ImageBitmap, texto: string): Promise<string> {
+  try {
+    const reg = regiaoTopoPrint(bmp.width, bmp.height)
+    if (!reg) return texto
+    if (!(ehCarteiraGoogleDetalhe(texto) || (ehComprovante(texto) && !RE_TEM_VALOR.test(texto)))) return texto
+    const c = novoCanvas(bmp.width * reg.k, reg.h * reg.k)
+    const ctx = c.getContext('2d', { willReadFrequently: true })!
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bmp, 0, reg.y, bmp.width, reg.h, 0, 0, c.width, c.height)
+    const d = ctx.getImageData(0, 0, c.width, c.height)
+    const g = prepararCinzaTopo(paraCinza(d.data, c.width, c.height))
+    for (let i = 0, p = 0; p < g.length; i += 4, p++) d.data[i] = d.data[i + 1] = d.data[i + 2] = g[p]
+    ctx.putImageData(d, 0, 0)
+    const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))
+    let topo = ''
+    for (const psm of [PSM.AUTO, PSM.SINGLE_BLOCK]) {
+      await worker.setParameters({ tessedit_pageseg_mode: psm })
+      const { data } = await worker.recognize(blob)
+      topo = data.text || ''
+      if (RE_TEM_VALOR.test(topo)) break
+    }
+    let valorLinha = ''
+    if (!RE_TEM_VALOR.test(topo)) {
+      // última tentativa: só dígitos e símbolo de real
+      await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, tessedit_char_whitelist: 'R$S0123456789,. ' })
+      const { data } = await worker.recognize(blob)
+      await worker.setParameters({ tessedit_char_whitelist: '' })
+      valorLinha = (data.text || '').split('\n').find((l: string) => RE_TEM_VALOR.test(l)) ?? ''
+    }
+    if (!RE_TEM_VALOR.test(topo) && !valorLinha) return texto
+    return [topo.trim(), valorLinha.trim(), texto].filter(Boolean).join('\n')
+  } catch (e) { console.warn('OCR do topo falhou', e); return texto }
 }
 
 /** Média abaixo deste limiar (0–255) indica print em modo escuro; o Tesseract lê melhor texto escuro em fundo claro. */
@@ -447,7 +494,7 @@ export function interpretarLeitura(texto: string, opts: OpcoesComprovante = {}):
   const r: DadosNota = { itens: [], fontes: ['OCR'] }
   if (ehComprovante(texto)) {
     const c = interpretarComprovante(texto, opts)
-    Object.assign(r, { comprovante: c, total: c.valor, data: c.data, hora: c.hora, estabelecimento: c.descricao, pagamento: c.pagamento })
+    Object.assign(r, { comprovante: c, total: c.valor, data: c.data, hora: c.hora, estabelecimento: c.descricao, pagamento: c.pagamento, endereco: c.endereco })
     return r
   }
   const t = interpretarTextoOCR(texto)

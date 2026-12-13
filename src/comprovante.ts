@@ -9,6 +9,8 @@ export interface DadosComprovante {
   bancoPagador?: string; idTransacao?: string; descricao: string; pagamento: FormaPagamento
   natureza: NaturezaLancamento
   parcelas?: number; bandeira?: string; finalCartao?: string
+  /** Endereço da loja (tela de detalhe do Google Carteira). */
+  endereco?: string
 }
 export interface OpcoesComprovante {
   hoje?: Date
@@ -45,12 +47,106 @@ export function ehComprovante(texto: string) {
 
 export function ehCarteiraGoogle(texto: string) {
   const t = sem(texto)
-  return /nome no extrato/.test(t)
+  return ehCarteiraGoogleDetalhe(t)
+    || /nome no extrato/.test(t)
     || /cartao virtual/.test(t)
     || /para proteger sua compra/.test(t)
     || /duvidas sobre esta transacao/.test(t)
     || /entrar em contato com o emissor/.test(t)
     || /google (wallet|pay|pagamento)/.test(t)
+}
+
+
+const MES_RE = 'jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez|feb|apr|may|aug|sep|oct|dec'
+/** "domingo, 13 de dez., às 09:53" (também "Sun, Dec 13" em inglês, sem o ano). */
+const RE_LINHA_DATA_CARTEIRA = new RegExp('(?:seg|ter|qua|qui|sex|sab|dom|mon|tue|wed|thu|fri|sat|sun)\\w*[.,]?\\s*,?\\s*(?:\\d{1,3}\\s*(?:de\\s+)?(?:' + MES_RE + ')|(?:' + MES_RE + ')\\w*\\.?\\s*\\d{1,3})')
+const RE_COMPRA_FEITA = /compra feita (?:em|no|na|pelo|pela)\b|purchase made (?:on|in|at|online)\b|\bpaid (?:on phone|online|in store)\b/
+const RE_CHIP_CARTAO = /(?:cartao|card)\b[^\n]{0,40}?[•·*.\-–—]{1,3}\s*\d{4}\b/
+const RE_LOJA_INCORRETA = /informacoes da loja (?:estao )?incorretas|store info(?:rmation)? (?:is )?incorrect|loja estao incorretas/
+
+/**
+ * Tela de DETALHE de uma transação do Google Carteira (print do app, claro ou escuro): nome da loja, valor grande,
+ * "domingo, 13 de dez., às 09:53", "Compra feita em celular", chip "Cartão … ••1234", mapa e endereço.
+ * Precisa de pelo menos 2 sinais, para o OCR ruidoso do mapa não confundir.
+ */
+export function ehCarteiraGoogleDetalhe(texto: string) {
+  const t = sem(texto)
+  const sinais = [RE_COMPRA_FEITA.test(t), RE_CHIP_CARTAO.test(t), RE_LOJA_INCORRETA.test(t), RE_LINHA_DATA_CARTEIRA.test(t) && /\d{1,2}\s*[:h]\s*\d{2}/.test(t), /map data|dados do mapa/.test(t)]
+  return sinais.filter(Boolean).length >= 2 && (sinais[0] || sinais[1] || sinais[2])
+}
+
+const RE_VALOR_CARTEIRA = /(?<![\w,.])r\s*[s$5§]\s*[$§]?\s*(\d{1,3}(?:[.\s]\d{3})*[,.]\d{2})(?!\d)/i
+const RE_VALOR_SOLTO = /^[^\w]*[s$5§]?\s*(\d{1,3}(?:\.\d{3})*,\d{2})[^\w]*$/i
+const RE_ENDERECO = /^(?:r\.?|rua|av\.?|avenida|al\.?|alameda|tv\.?|travessa|pra[cç]a|p[cç]a\.?|rod\.?|rodovia|estr\.?|estrada|largo|lgo\.?|vila|street|st\.?|ave\.?)\s/i
+const RE_CEP = /\b\d{5}\s*-?\s*\d{3}\b/
+const RUIDO_TOPO = /^(?:<+|>+|[-–—_=|.\s]+|google|map data.*|dados do mapa.*|ligar|call|compra feita.*|purchase made.*)$/i
+
+function nomeValido(l: string, n: string) {
+  if (linhaBarraStatus(l) || RUIDO_TOPO.test(l.trim()) || RUIDO_TOPO.test(n.trim())) return false
+  if (RE_LINHA_DATA_CARTEIRA.test(n) || RE_COMPRA_FEITA.test(n) || RE_CHIP_CARTAO.test(n) || RE_LOJA_INCORRETA.test(n)) return false
+  if (RE_VALOR_CARTEIRA.test(l) || RE_VALOR_SOLTO.test(l.trim()) || RE_ENDERECO.test(l.trim()) || RE_CEP.test(l)) return false
+  if (/map data|google|proteger sua compra|ligar$|^\d+$/.test(n)) return false
+  const letras = (l.match(/\p{L}/gu) ?? []).length
+  return letras >= 3 && l.length <= 60 && letras / l.replace(/\s/g, '').length >= 0.6
+}
+
+const limparNomeLoja = (l: string) => l.replace(/^[^\p{L}\d]+/u, '').replace(/[^\p{L}\d.)!&'*]+$/u, '').replace(/\s+/g, ' ').trim()
+
+export interface DetalheCarteira { valor?: number; favorecido?: string; endereco?: string; data?: string; hora?: string; debito: boolean; finalCartao?: string; bandeira?: string }
+
+/** Lê a tela de detalhe do Google Carteira ignorando status bar, rótulos do mapa e rodapé. */
+export function lerCarteiraDetalhe(L: string[], N: string[], hoje?: Date): DetalheCarteira {
+  const iData = N.findIndex((n) => RE_LINHA_DATA_CARTEIRA.test(n) && /\d{1,2}\s*[:h]\s*\d{2}/.test(n))
+  const iCompra = N.findIndex((n) => RE_COMPRA_FEITA.test(n))
+  const iChip = N.findIndex((n) => RE_CHIP_CARTAO.test(n))
+  const fimTopo = [iData, iCompra, iChip].filter((i) => i >= 0).sort((a, b) => a - b)[0] ?? Math.min(L.length, 8)
+  // valor: o "R$ 33,24" grande, o último antes da linha da data (aceita R$33,24, RS 33,24, R5 33,24 e "33,24" sozinho na linha)
+  let iValor = -1, valor: number | undefined
+  for (let i = fimTopo - 1; i >= 0 && iValor < 0; i--) {
+    if (linhaBarraStatus(L[i])) continue
+    const m = L[i].match(RE_VALOR_CARTEIRA) ?? L[i].trim().match(RE_VALOR_SOLTO)
+    const v = m ? parseValorBR(m[1]) : null
+    if (v && v > 0 && v < 1e7) { valor = v; iValor = i }
+  }
+  if (valor == null) {
+    // valor na mesma linha / logo depois da data (OCR embaralhou a ordem): primeiro "R$ x,xx" do texto
+    for (let i = 0; i < L.length && valor == null; i++) {
+      if (linhaBarraStatus(L[i])) continue
+      const m = L[i].match(RE_VALOR_CARTEIRA)
+      const v = m ? parseValorBR(m[1]) : null
+      if (v && v > 0 && v < 1e7) { valor = v; iValor = i }
+    }
+  }
+  // endereço: linha de rua com número/CEP DEPOIS da data (rótulos do mapa não têm número nem CEP)
+  const ini = Math.max(0, Math.max(iCompra, iChip, iData) + 1)
+  let iEnd = -1
+  for (let i = ini; i < L.length; i++) {
+    if (!RE_ENDERECO.test(L[i].trim())) continue
+    if (RE_CEP.test(L[i]) || /,\s*\d{1,5}\b/.test(L[i]) || /-\s*[A-Za-z]{2}\b/.test(L[i])) { iEnd = i; break }
+  }
+  let endereco: string | undefined
+  if (iEnd >= 0) {
+    endereco = L[iEnd].trim()
+    const prox = L[iEnd + 1]?.trim()
+    // endereço quebrado em duas linhas pelo OCR
+    if (prox && !RE_CEP.test(endereco) && (RE_CEP.test(prox) || /^[\p{L} ]+\s*-\s*[A-Za-z]{2}\b/u.test(prox)) && !/ligar|incorretas/i.test(sem(prox))) endereco += ' ' + prox
+    endereco = endereco.replace(/\s+/g, ' ').replace(/\s+,/g, ',')
+  }
+  // loja: a linha de nome logo acima do valor; senão, a acima do endereço
+  let favorecido: string | undefined
+  for (let i = (iValor >= 0 ? iValor : fimTopo) - 1; i >= 0 && !favorecido; i--) if (nomeValido(L[i], N[i])) favorecido = limparNomeLoja(L[i])
+  if (!favorecido && iEnd > 0) for (let i = iEnd - 1; i >= Math.max(0, iEnd - 3) && !favorecido; i--) if (nomeValido(L[i], N[i])) favorecido = limparNomeLoja(L[i])
+  if (!favorecido && iData >= 0) for (let i = iData + 1; i < L.length && i < iData + 3 && !favorecido; i++) if (nomeValido(L[i], N[i])) favorecido = limparNomeLoja(L[i])
+  // data/hora da linha "domingo, 13 de dez., às 09:53"
+  let data: string | undefined, hora: string | undefined
+  if (iData >= 0) {
+    const ext = dataPorExtenso(L[iData], hoje)
+    if (ext) { data = ext.data; hora = ext.hora }
+    if (!hora) { const h = L[iData].match(/\b([01]?\d|2[0-3])\s*[:h.]\s*([0-5]\d)\b/); if (h) hora = h[1].padStart(2, '0') + ':' + h[2] }
+  }
+  const chip = iChip >= 0 ? L[iChip] : ''
+  const finalCartao = chip.match(/[•·*.\-–—]{1,3}\s*(\d{4})\b/)?.[1]
+  return { valor, favorecido, endereco, data, hora, debito: /d[eé]bito|debit/i.test(chip), finalCartao, bandeira: extrairBandeira(chip) }
 }
 
 /** Via do cliente / comprovante de maquininha (Cielo, Rede, Getnet, Stone, etc.). */
@@ -185,11 +281,14 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   const secao = (re: RegExp) => { const i = N.findIndex((l) => re.test(l) && l.length < 50); return i < 0 ? -1 : i }
 
   const carteira = ehCarteiraGoogle(tudo)
+  const detalhe = ehCarteiraGoogleDetalhe(tudo)
+  const det = detalhe ? lerCarteiraDetalhe(L, N, opts.hoje) : undefined
   const recebido = ehPixRecebido(tudo)
   const tedRecebido = ehTransferenciaRecebida(tudo)
   const viaEstab = ehViaEstabelecimento(tudo)
   let tipo: TipoComprovante = 'transferencia'
-  if (/recarga/.test(tudo)) tipo = 'recarga'
+  if (detalhe) tipo = det?.debito ? 'debito' : 'credito'
+  else if (/recarga/.test(tudo)) tipo = 'recarga'
   else if (ehPixCobranca(tudo, N) || /\bpix\b/.test(tudo) || PIX_STATUS.test(tudo) || recebido) tipo = 'pix'
   else if (/boleto|codigo de barras|linha digitavel|pagamento de (conta|convenio|fatura)/.test(tudo)) tipo = 'boleto'
   else if (carteira || COMPRA_CARTAO.test(tudo) || ehMaquininha(tudo) || POS.test(tudo) || /compra no credito|cartao de credito/.test(tudo)) {
@@ -203,9 +302,10 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
   else if (/compra no debito|cartao de debito|\bdebito\b/.test(tudo) && !/conta debitada/.test(tudo)) tipo = 'debito'
 
   const parcelamento = extrairParcelamento(tudo)
-  const lido = extrairValor(L, N, tudo)
+  const lido = det?.valor ?? extrairValor(L, N, tudo)
   const { parcelas, valor } = tipo === 'credito' ? conciliarParcelamento(parcelamento, lido, tudo) : { parcelas: undefined, valor: lido }
-  const { data, hora } = extrairDataHora(L, N, tudo, campo, opts.hoje)
+  const lidoDH = extrairDataHora(L, N, tudo, campo, opts.hoje)
+  const data = det?.data ?? lidoDH.data, hora = det?.hora ?? lidoDH.hora
 
   const iOrig = secao(/^(conta debitada|conta de origem|dados da origem|origem|quem pagou|quem enviou|dados do pagad|de|remetente)\b/)
   const iDest = secao(/^(destino|para|recebedor|favorecido|quem recebeu|destinatario|beneficiario|dados do (recebedor|favorecido|beneficiario)|nome no extrato)\b/)
@@ -225,7 +325,8 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
       ?? proximoConteudo(L, N, iDest + 1, fimDest)
       ?? favorecido
   }
-  if (carteira) favorecido = nomeCarteira(L, N) ?? favorecido
+  if (detalhe) favorecido = det?.favorecido ?? favorecido
+  else if (carteira) favorecido = nomeCarteira(L, N) ?? favorecido
   else if (ehMaquininha(tudo) || tipo === 'credito') favorecido = nomeMaquininha(L, N) ?? favorecido
   if (tipo === 'pix' && !recebido) favorecido = nomePixDestino(L, N, iOrig, iDest, favorecido)
   if (favorecido) favorecido = limparNomeEstabelecimento(favorecido)
@@ -257,14 +358,14 @@ export function interpretarComprovante(texto: string, opts: OpcoesComprovante = 
     if (aut2) idTransacao = aut2[1]
   }
 
-  const bandeira = extrairBandeira(tudo)
-  const finalCartao = extrairFinalCartao(texto)
+  const bandeira = det?.bandeira ?? extrairBandeira(tudo)
+  const finalCartao = det?.finalCartao ?? extrairFinalCartao(texto)
   const telefone = texto.match(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/g)?.find((t) => /^\(?\d{2}\)?\s?9/.test(t) && !/^\(?0?800|^\(?300/.test(t))
   const pagamento: FormaPagamento = tipo === 'pix' ? 'pix' : tipo === 'credito' ? 'credito' : 'debito'
   let natureza: NaturezaLancamento = (recebido || tedRecebido || viaEstab) ? 'receita' : 'despesa'
   if (opts?.natureza) natureza = opts.natureza
   const descricao = montarDescricaoComprovante(tipo, natureza, favorecido, tipo === 'recarga' ? telefone : undefined, parcelas)
-  return { tipo, valor, data, hora, favorecido, documento, instituicao, telefone: tipo === 'recarga' ? telefone : undefined, bancoPagador, idTransacao, descricao, pagamento, natureza, parcelas, bandeira, finalCartao }
+  return { tipo, valor, data, hora, favorecido, documento, instituicao, telefone: tipo === 'recarga' ? telefone : undefined, bancoPagador, idTransacao, descricao, pagamento, natureza, parcelas, bandeira, finalCartao, endereco: det?.endereco }
 }
 
 function extrairValor(L: string[], N: string[], tudo: string): number | undefined {
@@ -386,6 +487,7 @@ export function dataPorExtenso(texto: string, hoje?: Date): { data: string; hora
   if (!m) return
   const mes = MESES[m[2]]
   if (!mes) return
+  if (Number(m[1]) < 1 || Number(m[1]) > 31) return
   const dia = m[1].padStart(2, '0')
   const ano = m[3] ?? String(anoImplicito(Number(mes), Number(m[1]), hoje))
   const hora = m[4] ? `${m[4].padStart(2, '0')}:${m[5]}` : undefined

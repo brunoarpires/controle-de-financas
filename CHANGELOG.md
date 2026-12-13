@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.4 — 13/12/2026
+
+- **Comprovante do Google Carteira (tela de detalhe da compra)**: lê o print do celular, inclusive no tema escuro, com nome da loja, valor grande, data e hora, cartão e mapa. Antes o valor não era achado e texto do mapa virava "loja". Agora lê **valor**, **loja**, **endereço** (campo Endereço), **data e hora**, tipo (crédito/débito) e bandeira; só os 4 últimos dígitos do cartão são guardados.
+- Quando o print é desse tipo (ou vira comprovante sem valor), relê só o **topo da imagem, ampliado e com alto contraste**. Aceita "R$33,24", "RS 33,24" e o valor sozinho na linha.
+- Data com dia impossível lida pelo OCR (ex.: "38 de dez.") deixa de virar uma data inválida.
+
 ## 1.6.3 — 09/12/2026
 
 - **Compra parcelada no comprovante da maquininha** (Ton, Stone, Cielo, Rede, Getnet, PagBank, Mercado Pago, SumUp, InfinitePay e Google Wallet): lê "3X SEM JUROS DE R$ 262,84", "PARCELADO LOJA 3X", "PARC: 3X", "3 PARCELAS" etc. e confere que o total ≈ parcelas × valor da parcela. O lançamento usa o **total**, nunca o valor de uma parcela.
