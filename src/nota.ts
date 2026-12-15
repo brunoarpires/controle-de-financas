@@ -74,6 +74,24 @@ export function interpretarQR(url: string): Partial<DadosNota> {
   return out
 }
 
+/**
+ * Confere a data lida (foto/OCR) com o ano e o mês gravados na chave de acesso da NFC-e (posições 3–6: AAMM).
+ * Quando a SEFAZ não responde, a data vem só do OCR, que pode confundir dígitos do ano (ex.: "2026" lido "2028").
+ * Se o ano/mês da data não batem com a chave, usa o ano e o mês da chave e mantém o dia lido.
+ */
+export function corrigirDataPelaChave(data: string | undefined, chave: string | undefined): string | undefined {
+  if (!data || !chave || !chaveValida(chave)) return data
+  const ano = 2000 + Number(chave.slice(2, 4))
+  const mes = Number(chave.slice(4, 6))
+  if (mes < 1 || mes > 12) return data
+  const m = data.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return data
+  if (Number(m[1]) === ano && Number(m[2]) === mes) return data
+  const ultimoDia = new Date(ano, mes, 0).getDate()
+  const dia = Math.min(Math.max(Number(m[3]), 1), ultimoDia)
+  return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
+}
+
 /** Dígito verificador (mód. 11) da chave de acesso de 44 dígitos. */
 export function chaveValida(c: string) {
   if (!/^\d{44}$/.test(c)) return false
@@ -614,6 +632,7 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
     } catch (e) { console.warn('OCR falhou', e) }
   }
 
+  if (r.chave) r.data = corrigirDataPelaChave(r.data, r.chave)
   r.aviso = avisoLeitura(r, tipo !== 'pdf-texto', erroSefaz)
   if (r.chave && chaveValida(r.chave)) { const c = cnpjDaChave(r.chave); if (cnpjValido(c)) r.cnpj = formatarCNPJ(c) }
   if (r.cnpj) {

@@ -1,9 +1,9 @@
 /** Versão instalada nesta build. A cada publicação, atualize a versão e o texto curto de novidades. */
 
-export const VERSAO_APP = '1.6.4'
+export const VERSAO_APP = '1.6.5'
 
 export const NOVIDADES_APP =
-  'Leitura do comprovante do Google Carteira (valor, loja, endereço e data) e correções na leitura de prints escuros.'
+  'Corrige o ano da data da nota fiscal quando a leitura da foto erra e a consulta à SEFAZ falha.'
 
 export type InfoVersao = {
   versao: string

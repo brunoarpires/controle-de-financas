@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.5 — 15/12/2026
+
+- **Ano da data da nota fiscal**: quando a consulta à SEFAZ falha, a data vem só da leitura da foto, e o OCR pode confundir um dígito do ano (ex.: 15/12/2026 lido como 15/12/2028). Agora o app confere o ano e o mês da data com os que estão gravados na chave de acesso da nota (AAMM) e corrige quando não batem, mantendo o dia lido. Sem chave válida, nada muda.
+
 ## 1.6.4 — 13/12/2026
 
 - **Comprovante do Google Carteira (tela de detalhe da compra)**: lê o print do celular, inclusive no tema escuro, com nome da loja, valor grande, data e hora, cartão e mapa. Antes o valor não era achado e texto do mapa virava "loja". Agora lê **valor**, **loja**, **endereço** (campo Endereço), **data e hora**, tipo (crédito/débito) e bandeira; só os 4 últimos dígitos do cartão são guardados.
