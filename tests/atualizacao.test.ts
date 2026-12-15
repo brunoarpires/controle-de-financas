@@ -58,8 +58,8 @@ describe('detecção de versão nova', () => {
     assert.equal(ok!.novidades, 'Olá.')
   })
 
-  it('VERSAO_APP desta entrega é 1.6.4', () => {
-    assert.equal(VERSAO_APP, '1.6.4')
+  it('VERSAO_APP desta entrega é 1.6.5', () => {
+    assert.equal(VERSAO_APP, '1.6.5')
   })
 })
 
