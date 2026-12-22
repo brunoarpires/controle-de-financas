@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.6 — 22/12/2026
+
+- **Leitura lenta da nota fiscal quando a SEFAZ não responde**: a mesma nota era consultada duas vezes na mesma leitura (pelo QR Code e de novo depois do OCR), e cada consulta ainda era repetida. Agora cada nota é consultada uma vez só por leitura, a espera por tentativa caiu de 9 s para 4,5 s e só há nova tentativa quando a conexão é derrubada rápido. Quando a SEFAZ está fora do ar, a leitura segue para o OCR e o CNPJ em poucos segundos.
+- **Nome do estabelecimento errado**: quando a SEFAZ falhava, o campo ficava com o nome lido na foto, às vezes um texto sem sentido, mesmo com o nome certo vindo do cadastro do CNPJ. Agora, se a SEFAZ não trouxe o nome, vale o nome fantasia (ou a razão social) do CNPJ. O nome lido na foto só é usado quando nem a SEFAZ nem o CNPJ trazem nome, e textos sem sentido são descartados.
+
 ## 1.6.5 — 15/12/2026
 
 - **Ano da data da nota fiscal**: quando a consulta à SEFAZ falha, a data vem só da leitura da foto, e o OCR pode confundir um dígito do ano (ex.: 15/12/2026 lido como 15/12/2028). Agora o app confere o ano e o mês da data com os que estão gravados na chave de acesso da nota (AAMM) e corrige quando não batem, mantendo o dia lido. Sem chave válida, nada muda.

@@ -24,31 +24,27 @@ export let ultimoErroSefaz: string | undefined
 export async function consultarNfceSefaz(opts: { url?: string; chave?: string }): Promise<DadosSefaz | null> {
   ultimoErroSefaz = undefined
   if (typeof navigator !== 'undefined' && navigator.onLine === false) { ultimoErroSefaz = 'sem internet'; return null }
-  for (let tentativa = 0; tentativa < 2; tentativa++) {
-    try {
-      const r = await fetch('/api/nfce', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: opts.url?.trim(), chave: opts.chave }),
-        signal: AbortSignal.timeout(25_000),
-      })
-      if (!r.ok) {
-        const j = await r.json().catch(() => null) as { erro?: string } | null
-        ultimoErroSefaz = j?.erro || `HTTP ${r.status}`
-        // 4xx (link inválido, nota não encontrada, captcha) não melhora tentando de novo
-        if (tentativa === 0 && r.status >= 500 && r.status !== 503) { await new Promise((x) => setTimeout(x, 800)); continue }
-        return null
-      }
-      const j = await r.json() as DadosSefaz
-      if (!j || j.erro) { ultimoErroSefaz = j?.erro; return null }
-      return j
-    } catch {
-      ultimoErroSefaz = 'sem resposta'
-      if (tentativa === 0) { await new Promise((x) => setTimeout(x, 800)); continue }
+  // Uma tentativa só: o servidor já repete quando a conexão cai rápido, e repetir aqui
+  // dobrava a espera quando a SEFAZ está fora do ar.
+  try {
+    const r = await fetch('/api/nfce', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: opts.url?.trim(), chave: opts.chave }),
+      signal: AbortSignal.timeout(12_000),
+    })
+    if (!r.ok) {
+      const j = await r.json().catch(() => null) as { erro?: string } | null
+      ultimoErroSefaz = j?.erro || `HTTP ${r.status}`
       return null
     }
+    const j = await r.json() as DadosSefaz
+    if (!j || j.erro) { ultimoErroSefaz = j?.erro; return null }
+    return j
+  } catch {
+    ultimoErroSefaz = 'sem resposta'
+    return null
   }
-  return null
 }
 
 /**

@@ -11,6 +11,15 @@ type Res = {
   setHeader: (k: string, v: string) => void
 }
 
+const TIMEOUT_SEFAZ_MS = 4_500
+
+/** Conexão derrubada pela SEFAZ (ECONNRESET), e não tempo esgotado. */
+export function conexaoDerrubada(e: unknown): boolean {
+  if (!(e instanceof Error) || e.name === 'TimeoutError' || e.name === 'AbortError') return false
+  const causa = (e as { cause?: { code?: string } }).cause
+  return causa?.code === 'ECONNRESET' || /ECONNRESET|socket hang up/i.test(`${e.message} ${causa?.code ?? ''}`)
+}
+
 function lerParams(req: Req): { url?: string; chave?: string } {
   const q = req.query ?? {}
   const one = (v: string | string[] | undefined) => Array.isArray(v) ? v[0] : v
@@ -46,9 +55,10 @@ export default async function handler(req: Req, res: Res) {
     // Garante que o destino final também está na allowlist
     validarUrlNfce(fetchUrl)
 
-    // SEFAZ às vezes falha na primeira (timeout/5xx): tenta de novo uma vez
+    // Espera curta: se a SEFAZ não responde (bloqueio/timeout), desiste logo e o app usa OCR + CNPJ.
+    // Só repete uma vez, e só se a conexão foi derrubada rápido (ECONNRESET); timeout não é repetido.
     const buscar = () => fetch(fetchUrl, {
-      signal: AbortSignal.timeout(9_000),
+      signal: AbortSignal.timeout(TIMEOUT_SEFAZ_MS),
       redirect: 'follow',
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; FinancasPessoais/1.0)',
@@ -59,8 +69,8 @@ export default async function handler(req: Req, res: Res) {
     let r: Response
     try {
       r = await buscar()
-      if (r.status >= 500) r = await buscar()
-    } catch {
+    } catch (e) {
+      if (!conexaoDerrubada(e)) throw e
       r = await buscar()
     }
     if (!r.ok) {
