@@ -1,9 +1,9 @@
 /** Versão instalada nesta build. A cada publicação, atualize a versão e o texto curto de novidades. */
 
-export const VERSAO_APP = '1.6.5'
+export const VERSAO_APP = '1.6.6'
 
 export const NOVIDADES_APP =
-  'Corrige o ano da data da nota fiscal quando a leitura da foto erra e a consulta à SEFAZ falha.'
+  'Leitura da nota fiscal mais rápida quando a SEFAZ não responde e nome do estabelecimento pelo cadastro do CNPJ.'
 
 export type InfoVersao = {
   versao: string

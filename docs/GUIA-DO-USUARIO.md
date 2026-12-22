@@ -193,6 +193,7 @@ O aplicativo reconhece compras parceladas em comprovantes de maquininha. Na tela
 Às vezes aparece uma faixa amarela explicando o que aconteceu. Por exemplo:
 - *"Li o QR Code, mas a SEFAZ não respondeu…"*: o aplicativo achou a nota, mas o site do governo estava fora do ar (ou sem internet). Os dados vieram da leitura da foto: **confira valor e data**. Notas muito recentes podem demorar alguns minutos para aparecer na SEFAZ.
   Nesse caso, se a nota tem QR Code, o aplicativo confere o ano e o mês da data com a chave de acesso da nota e corrige quando a leitura da foto errou (por exemplo, 2028 em vez de 2026). Mesmo assim, vale conferir a data antes de salvar.
+  Nesse caso o aplicativo desiste logo da SEFAZ e segue com a leitura da foto; se a SEFAZ não trouxe o nome da loja, usa o nome do cadastro do CNPJ.
 - *"Não achei o QR Code e não consegui ler tudo…"*: tire outra foto seguindo as dicas acima ou preencha o que faltar.
 
 **Importante:**

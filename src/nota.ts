@@ -488,8 +488,9 @@ export function interpretarTextoOCR(texto: string): Partial<DadosNota> {
   // estabelecimento: primeiras linhas com letras antes do CNPJ
   const idxCnpj = linhas.findIndex((l) => /cnpj/i.test(l))
   const cab = linhas.slice(0, idxCnpj > 0 ? idxCnpj : 3).filter((l) => /[a-z]{3,}/i.test(l) && !/documento|auxiliar|nota fiscal|consumidor|eletr/i.test(l))
+    .map((l) => l.replace(/[^\p{L}\d &.'-]/gu, '').trim()).filter(nomeEstabelecimentoPlausivel)
   out.pagamento = detectarPagamento(tudo)
-  if (cab[0]) out.estabelecimento = cab[0].replace(/[^\p{L}\d &.'-]/gu, '').trim()
+  if (cab[0]) out.estabelecimento = cab[0]
   // itens: linhas com código + descrição + ... + valor no fim
   const qtdLinha = /^(\d+(?:[,.]\d+)?)\s*(?:UN|KG|UND|PC|LT|L|CX|G)\b\.?\s*[xX*]\s*\d+[,.]\d{2}\s+(?:\S+\s+)?(\d{1,4}[,.]\d{2})$/i
   const usadas = new Set<number>()
@@ -520,6 +521,43 @@ export function interpretarLeitura(texto: string, opts: OpcoesComprovante = {}):
   r.estabelecimento = t.estabelecimento; r.pagamento = t.pagamento; r.hora = t.hora
   r.itens = t.itens ?? []
   return r
+}
+
+/** Duas consultas são da mesma nota se a chave é igual, ou se a chave de uma está no link da outra. */
+export function mesmaNotaSefaz(a: { url?: string; chave?: string }, b: { url?: string; chave?: string }): boolean {
+  const chaveDe = (x: { url?: string; chave?: string }) => x.chave?.replace(/\D/g, '') || (x.url ?? '').replace(/\D/g, '').match(/\d{44}/)?.[0]
+  const ca = chaveDe(a), cb = chaveDe(b)
+  if (ca && cb) return ca === cb
+  if (a.url && b.url) return a.url.trim() === b.url.trim()
+  return false
+}
+
+/**
+ * Nome de loja lido pelo OCR parece de verdade? Rejeita "sujeira" do OCR, como
+ * "o o o ns RARA SS RSS NO 55225 5 RU" (muitos pedaços de 1–2 letras e números soltos).
+ */
+export function nomeEstabelecimentoPlausivel(nome: string | undefined): boolean {
+  const t = (nome ?? '').trim()
+  const letras = (t.match(/\p{L}/gu) ?? []).length
+  if (letras < 3) return false
+  const tokens = t.split(/\s+/).filter(Boolean)
+  const curtos = tokens.filter((x) => x.replace(/[^\p{L}\d]/gu, '').length <= 2).length
+  const comDigito = tokens.filter((x) => /\d/.test(x)).length
+  if (tokens.length >= 4 && curtos / tokens.length >= 0.5) return false
+  if (comDigito >= 2 && comDigito / tokens.length >= 0.3) return false
+  if (tokens.length >= 3 && !tokens.some((x) => (x.match(/\p{L}/gu) ?? []).length >= 4)) return false
+  return true
+}
+
+/**
+ * Nome final do estabelecimento. Se a SEFAZ trouxe o nome, ele fica. Se não, usa o nome do
+ * cadastro do CNPJ (BrasilAPI: nome fantasia ou razão social) no lugar do palpite do OCR.
+ * O OCR só fica quando nem a SEFAZ nem o CNPJ trouxeram nome, e só se não for sujeira.
+ */
+export function escolherEstabelecimento(atual: string | undefined, doCnpj: string | undefined, nomeDaSefaz: boolean): string | undefined {
+  const ocr = atual && nomeEstabelecimentoPlausivel(atual) ? atual : undefined
+  if (nomeDaSefaz && atual) return atual
+  return doCnpj?.trim() || ocr
 }
 
 /** Mensagem simples para a tela de revisão quando a leitura não foi completa. */
@@ -566,12 +604,18 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
   }
 
   let erroSefaz: string | undefined
-  if (r.url || r.chave) {
+  let nomeDaSefaz = false
+  // Consultas já feitas nesta leitura: a mesma nota não é consultada de novo depois do OCR
+  const sefazConsultadas: { url?: string; chave?: string }[] = []
+  const consultarSefazUmaVez = async () => {
+    if (sefazConsultadas.some((c) => mesmaNotaSefaz(c, { url: r.url, chave: r.chave }))) return
+    sefazConsultadas.push({ url: r.url, chave: r.chave })
     etapa('Consultando a nota na SEFAZ…')
     const sefaz = await consultarNfceSefaz({ url: r.url, chave: r.chave })
-    if (sefaz?.total != null || sefaz?.data) aplicarSefaz(r, sefaz)
+    if (sefaz?.total != null || sefaz?.data) { aplicarSefaz(r, sefaz); nomeDaSefaz = !!sefaz.estabelecimento }
     else erroSefaz = ultimoErroSefaz ?? 'sem dados'
   }
+  if (r.url || r.chave) await consultarSefazUmaVez()
 
   const sefazOk = r.fontes.includes('SEFAZ') && r.total != null && !!r.data
 
@@ -624,11 +668,8 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
         }
       }
 
-      if (!r.fontes.includes('SEFAZ') && (r.url || r.chave)) {
-        etapa('Consultando a nota na SEFAZ…')
-        const sefaz = await consultarNfceSefaz({ url: r.url, chave: r.chave })
-        if (sefaz?.total != null || sefaz?.data) aplicarSefaz(r, sefaz)
-      }
+      // Só consulta se o OCR achou uma nota (chave/link) que ainda não foi consultada pelo QR
+      if (!r.fontes.includes('SEFAZ') && (r.url || r.chave)) await consultarSefazUmaVez()
     } catch (e) { console.warn('OCR falhou', e) }
   }
 
@@ -640,14 +681,11 @@ export async function analisarNota(arquivo: Blob, etapa: (msg: string, p?: numbe
     const d = await consultarCNPJ(r.cnpj)
     if (d) {
       const s = resumoCNPJ(d)
-      const pareceEndereco = (t: string) => /^(av\.?|avenida|r\.?|rua|alameda|al\.?|rod\.?|pra[cç]a|trav\.?|estrada)\b/i.test(t.trim())
-      // SEFAZ/OCR já têm nome: só completa endereço/CNAE/razão; troca se OCR pegou o endereço
+      // SEFAZ trouxe o nome: mantém. Senão, o nome do cadastro do CNPJ vale mais que o palpite do OCR
       r.razaoSocial ??= s.razaoSocial
       r.endereco ??= s.endereco
       r.cnae ??= s.cnae
-      if (!r.estabelecimento || pareceEndereco(r.estabelecimento) || /^cnpj\b/i.test(r.estabelecimento)) {
-        r.estabelecimento = s.estabelecimento
-      }
+      r.estabelecimento = escolherEstabelecimento(r.estabelecimento, s.estabelecimento, nomeDaSefaz)
       r.fontes.push('BrasilAPI (CNPJ)')
     }
   }
