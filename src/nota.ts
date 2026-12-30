@@ -1,6 +1,7 @@
 import { abrirImagem, canvas as novoCanvas, esticarContraste, normalizarIluminacao, paraCinza, pareceFotoDeCamera, recortarPapel, regiaoTopoPrint } from './fotoPreparo'
 import { db, type ItemNota } from './db'
-import { ehCarteiraGoogleDetalhe, ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
+import { ehCartaoBancario, ehCarteiraGoogleDetalhe, ehComprovante, interpretarComprovante, type DadosComprovante, type OpcoesComprovante } from './comprovante'
+import { lerDetalheCartao, pagamentoDetalheCartao, pareceDetalheBanco } from './cartaoDetalhe'
 import { aplicarSefaz, consultarNfceSefaz, ocrSpaceFallback, ultimoErroSefaz } from './nfceApi'
 import { cnpjValido, formatarCNPJ, parseDataBR, parseValorBR } from './utils'
 import { detectarPDF, prepararPDFParaAnalise } from './pdf'
@@ -30,6 +31,7 @@ export function detectarPagamento(texto: string): FormaPagamento | undefined {
   ]
   for (const [re, f] of testes) if (re.test(trecho)) return f
   if (i >= 0) for (const [re, f] of testes) if (re.test(norm)) return f
+  if (!/nfc-?e|documento auxiliar|nota fiscal|chave de acesso|consumidor final/.test(norm)) return pagamentoDetalheCartao(texto)
   return undefined
 }
 
@@ -172,7 +174,7 @@ export async function executarOCR(img: Blob, progresso?: (p: number) => void): P
         const partes = await ocrEmFatias(worker, bmp)
         if (pontuarTextoOCR(partes) > pontuarTextoOCR(texto)) texto = partes
       }
-      const pts = pontuarTextoOCR(texto)
+      const pts = pontuarTextoOCR(texto) + pontosCartaoBancario(texto)
       if (pts > melhorPts) { melhor = texto; melhorPts = pts }
       // texto estruturado o bastante: não gasta OCR nas outras orientações
       if (melhorPts >= 90) break
@@ -257,12 +259,91 @@ export function prepararCinzaTopo(gray: Uint8ClampedArray) {
   return gray
 }
 
+function pontosCartaoBancario(texto: string) {
+  if (!ehCartaoBancario(texto)) return 0
+  const d = lerDetalheCartao(texto)
+  return (d.valor != null ? 30 : 0) + (d.fav ? 20 : 0) + (d.data && d.hora ? 20 : 0) + (pagamentoDetalheCartao(texto) ? 20 : 0)
+}
+
+/**
+ * Detalhe de compra em app bancário escuro: inverte, uniformiza os fundos e engrossa levemente
+ * os traços finos, sem apagar os pixels mais claros do texto (sem corte por percentil).
+ */
+export function prepararCinzaCartao(original: Uint8ClampedArray, w: number, h: number): Uint8ClampedArray {
+  const g = new Uint8ClampedArray(original)
+  const escuro = deveInverterOcr(mediaCinza(g))
+  if (!escuro) { inverterSeEscuro(g); return g }
+  // Fundo de cada linha: o cabeçalho cinza e o corpo preto ficam ambos claros depois do ajuste.
+  for (let y = 0; y < h; y++) {
+    const inicio = y * w
+    let fundo = 0
+    // Histograma simplificado por amostras; a mediana representa o fundo da linha.
+    const amostras: number[] = []
+    for (let x = 0; x < w; x += Math.max(1, Math.floor(w / 64))) amostras.push(original[inicio + x])
+    amostras.sort((a, b) => a - b)
+    fundo = amostras[Math.floor(amostras.length / 2)] ?? 0
+    for (let x = 0; x < w; x++) {
+      const p = inicio + x
+      const contraste = (original[p] - fundo - 12) / Math.max(1, 235 - fundo - 12)
+      g[p] = 255 - Math.round(255 * Math.max(0, Math.min(1, contraste * 1.35)))
+    }
+  }
+  const out = new Uint8ClampedArray(g)
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const p = y * w + x
+      const vizinho = Math.min(g[p - 1], g[p + 1], g[p - w], g[p + w])
+      out[p] = Math.min(g[p], Math.round(g[p] * 0.5 + vizinho * 0.5))
+    }
+  }
+  return out
+}
+
+async function complementarCartaoBancario(worker: any, PSM: any, bmp: ImageBitmap, texto: string): Promise<string> {
+  const reg = regiaoTopoPrint(bmp.width, bmp.height)
+  if (!reg) return texto
+  try {
+    const c = novoCanvas(bmp.width * reg.k, reg.h * reg.k)
+    const ctx = c.getContext('2d', { willReadFrequently: true })!
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bmp, 0, reg.y, bmp.width, reg.h, 0, 0, c.width, c.height)
+    const dados = ctx.getImageData(0, 0, c.width, c.height)
+    const g = prepararCinzaCartao(paraCinza(dados.data, c.width, c.height), c.width, c.height)
+    for (let i = 0, p = 0; p < g.length; i += 4, p++) dados.data[i] = dados.data[i + 1] = dados.data[i + 2] = g[p]
+    ctx.putImageData(dados, 0, 0)
+    const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'))
+    let combinado = texto
+    for (const psm of [PSM.SINGLE_BLOCK, PSM.SPARSE_TEXT]) {
+      await worker.setParameters({ tessedit_pageseg_mode: psm })
+      const { data } = await worker.recognize(blob)
+      const topo = String(data.text || '').trim()
+      const novo = lerDetalheCartao(topo)
+      if (topo) {
+        // O recorte ampliado tem prioridade; a imagem inteira completa os campos que faltarem.
+        const candidato = [topo, texto].join('\n')
+        const antes = lerDetalheCartao(texto)
+        if ((novo.valor != null || antes.valor == null) && ehCartaoBancario(candidato)) {
+          const juntos = lerDetalheCartao(candidato)
+          if ((!antes.fav || juntos.fav) && (!antes.data || juntos.data)) combinado = candidato
+        }
+      }
+      const atual = lerDetalheCartao(combinado)
+      if (atual.valor != null && atual.fav && atual.data && atual.hora) break
+    }
+    return combinado
+  } catch (e) { console.warn('OCR do detalhe do cartão falhou', e); return texto }
+}
+
 /**
  * Print do Google Carteira (ou print que virou comprovante sem valor): o valor grande e o nome da loja ficam no topo,
  * acima do mapa. Relê só o TOPO, ampliado e com alto contraste, e põe esse texto na frente do texto da imagem inteira.
  */
 async function complementarComTopo(worker: any, PSM: any, bmp: ImageBitmap, texto: string): Promise<string> {
   try {
+    if (ehCartaoBancario(texto)) return await complementarCartaoBancario(worker, PSM, bmp, texto)
+    if (!ehComprovante(texto) && pareceDetalheBanco(texto) && regiaoTopoPrint(bmp.width, bmp.height)) {
+      return await complementarCartaoBancario(worker, PSM, bmp, texto)
+    }
     const reg = regiaoTopoPrint(bmp.width, bmp.height)
     if (!reg) return texto
     if (!(ehCarteiraGoogleDetalhe(texto) || (ehComprovante(texto) && !RE_TEM_VALOR.test(texto)))) return texto
