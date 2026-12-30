@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.7 — 30/12/2026
+
+- **Print da compra no cartão de crédito no app do banco**: o print escuro com o valor isolado (ex.: R$ 54,90), "Parcela 1 de 1" e "Contestar esta compra" era lido como nota fiscal e ficava sem valor e sem forma de pagamento. Agora o app reconhece essa tela e preenche valor, crédito, estabelecimento, data e hora. "Parcela 1 de 1" continua como compra à vista. O topo do print também é relido com preparo próprio para letras finas em fundo escuro.
+
 ## 1.6.6 — 22/12/2026
 
 - **Leitura lenta da nota fiscal quando a SEFAZ não responde**: a mesma nota era consultada duas vezes na mesma leitura (pelo QR Code e de novo depois do OCR), e cada consulta ainda era repetida. Agora cada nota é consultada uma vez só por leitura, a espera por tentativa caiu de 9 s para 4,5 s e só há nova tentativa quando a conexão é derrubada rápido. Quando a SEFAZ está fora do ar, a leitura segue para o OCR e o CNPJ em poucos segundos.

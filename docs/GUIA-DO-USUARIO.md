@@ -169,7 +169,7 @@ O aplicativo consegue ler notas fiscais e comprovantes automaticamente! Ele pree
 **O que o aplicativo consegue ler:**
 
 - Nota fiscal eletrônica (QR Code).
-- Comprovantes de banco (Nubank, Itaú, Bradesco, BB, Caixa, etc.).
+- Comprovantes de banco (Nubank, Itaú, Bradesco, BB, Caixa, C6, etc.) e prints de compras no cartão de crédito (escuros ou claros).
 - Pix (enviado ou recebido).
 - Comprovantes de maquininha (Stone, Cielo, Rede, etc.).
 - Google Wallet / Google Pay, inclusive o **print da tela de detalhe da compra** (tema claro ou escuro).

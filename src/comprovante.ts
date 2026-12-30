@@ -1,5 +1,6 @@
 import type { FormaPagamento } from './nota'
 import { parseDataBR, parseValorBR } from './utils'
+import { ehDetalheCartao, lerDetalheCartao } from './cartaoDetalhe'
 
 export type TipoComprovante = 'pix' | 'transferencia' | 'boleto' | 'recarga' | 'debito' | 'credito'
 export type NaturezaLancamento = 'receita' | 'despesa'
@@ -40,9 +41,18 @@ export function ehComprovante(texto: string) {
   const t = sem(texto)
   // NFC-e com cupom de cartão (SiTef/Rede) no rodapé continua sendo nota fiscal
   if (NFCE.test(t)) return false
+  if (ehCartaoBancario(texto)) return true
   if (POS.test(t) || PIX_STATUS.test(t) || COMPRA_CARTAO.test(t) || ehCarteiraGoogle(t)) return true
   if (BANDEIRA.test(t) && /cartao\b/.test(t)) return true
   return COMPROV.test(t)
+}
+
+/** Tela de detalhe do cartão no banco. Os formatos já reconhecidos continuam nos próprios leitores. */
+export function ehCartaoBancario(texto: string) {
+  if (!ehDetalheCartao(texto)) return false
+  const t = sem(texto)
+  return !(POS.test(t) || PIX_STATUS.test(t) || COMPRA_CARTAO.test(t) || ehCarteiraGoogle(t)
+    || (BANDEIRA.test(t) && /cartao\b/.test(t)) || COMPROV.test(t) || ehMaquininha(t))
 }
 
 export function ehCarteiraGoogle(texto: string) {
@@ -267,6 +277,15 @@ function proximoConteudo(L: string[], N: string[], de: number, ate: number) {
 }
 
 export function interpretarComprovante(texto: string, opts: OpcoesComprovante = {}): DadosComprovante {
+  if (ehCartaoBancario(texto)) {
+    const d = lerDetalheCartao(texto)
+    const natureza = opts?.natureza ?? 'despesa'
+    return {
+      tipo: d.pagamento, valor: d.valor, data: d.data, hora: d.hora, favorecido: d.fav,
+      descricao: montarDescricaoComprovante(d.pagamento, natureza, d.fav, undefined, d.parcelas),
+      pagamento: d.pagamento, natureza, parcelas: d.parcelas,
+    }
+  }
   const L = texto.split('\n').map((l) => l.trim()).filter(Boolean)
   const N = L.map(sem)
   const tudo = N.join('\n')
